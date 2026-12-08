@@ -1,6 +1,6 @@
 {
   "name": "fullcalendar-ember",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FullCalendar for Ember: the <FullCalendar> component with Glimmer content injection (named blocks and components), efficient option diffing and getApi() access. A port of @fullcalendar/react, vue3 and angular.",
   "keywords": [
     "ember-addon",
