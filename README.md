@@ -32,6 +32,50 @@ const plugins = [classicThemePlugin, dayGridPlugin];
 
 **Docs and live examples:** https://betocantu93.github.io/fullcalendar-ember/
 
+## Do you need this package?
+
+Maybe not. If your calendar uses FullCalendar's default rendering (or HTML strings for custom
+content) and its options rarely change, a small modifier is enough:
+
+```gts
+import { modifier } from 'ember-modifier';
+import { Calendar } from 'fullcalendar';
+import dayGridPlugin from 'fullcalendar/daygrid';
+
+const calendar = modifier((element, [options]) => {
+  const instance = new Calendar(element, { plugins: [dayGridPlugin], ...options });
+  instance.render();
+  return () => instance.destroy();
+});
+
+<template><div {{calendar @options}}></div></template>
+```
+
+Reach for `fullcalendar-ember` when you need one of these, which are where the work is:
+
+- **Ember content inside the calendar.** Out of the box, `eventContent`, `dayCellTopContent`,
+  `resourceCellContent` and the other content options take strings, HTML or DOM nodes. Rendering
+  Glimmer components or named blocks there (with services, modifiers and tracked state) goes
+  through FullCalendar's custom-rendering protocol: render into containers its Preact tree owns,
+  keep one block per container, and destroy it when FullCalendar removes the container. This is
+  what the official Vue and Angular adapters do, and most of this package.
+- **Tracked data that updates in place.** `this.events.push(...)` or `event.title = '...'` on
+  tracked objects only reaches the calendar if something reads the data deeply and diffs it. This
+  package resets only the options that changed. The modifier above re-creates the whole calendar,
+  losing scroll position and view state.
+- **Ember's timing traps.**
+  - State written while a modifier installs doesn't trigger a re-render, so injected content never
+    appears.
+  - FullCalendar's synchronous callbacks (`datesSet`, `eventsSet`) that set tracked state trip
+    Ember's "updated a value already used in this render" assertion.
+
+  The component handles both.
+
+The trade-off: the package uses `fullcalendar/protected-api`, so it is pinned to FullCalendar 7.1
+(`~7.1.5`) and gets re-checked on each FullCalendar minor, with the ported upstream tests as the
+safety net. The subpath re-exports (`fullcalendar-ember/daygrid`, themes, CSS) are conveniences;
+importing from `fullcalendar` directly works too.
+
 ## Parity
 
 See [PARITY.md](./PARITY.md) (generated, checked in CI):
