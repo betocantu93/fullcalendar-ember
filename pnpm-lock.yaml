@@ -14,6 +14,9 @@ importers:
 
   examples/ember:
     dependencies:
+      ember-modifier:
+        specifier: ^4.3.0
+        version: 4.3.0(@babel/core@8.1.5)
       fullcalendar-ember:
         specifier: workspace:*
         version: link:../../packages/fullcalendar-ember

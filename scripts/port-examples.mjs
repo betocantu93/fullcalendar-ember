@@ -119,6 +119,9 @@ for (const [kind, dir] of sources) {
     const literal = dedent(script.slice(objStart, objEnd + 1), 4);
     // upstream's callbacks close over the page's `calendar` variable: Ember gets it from @ref
     const usesCalendar = /\bcalendar\./.test(literal);
+    // global locale scripts register locales; modules pass them in the `locales` option
+    const localeCodes = [...html.matchAll(/dist\/locales\/([\w-]+)\/global\.js/g)].map((m) => m[1]);
+    const localeIdent = (code) => code.replace(/-(\w)/g, (_, c) => c.toUpperCase()) + 'Locale';
     const theme = html.match(/themes\/(\w+)\/theme\.css/)[1];
     const cssLinks = [...html.matchAll(/href='[^']*?dist\/((?:skeleton|themes\/[^']+)\.css)'/g)].map((m) => m[1]);
     const style = scopeCss(html.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '', `.ex-${name}`);
@@ -128,7 +131,8 @@ for (const [kind, dir] of sources) {
       `import FullCalendar from 'fullcalendar-ember';`,
       `import { plugins } from 'fullcalendar-ember/all';`,
       `import ${theme}ThemePlugin from 'fullcalendar-ember/themes/${theme}';`,
-      ...(kind === 'premium' ? [`import { plugins as schedulerPlugins } from 'fullcalendar-scheduler/all';`, `import { SCHEDULER_LICENSE_KEY } from '../lib/license.js';`] : []),
+      ...(kind === 'premium' ? [`import { plugins as schedulerPlugins } from 'fullcalendar-scheduler/all';`, `import { SCHEDULER_LICENSE_KEY } from '../lib/license.ts';`] : []),
+      ...localeCodes.map((code) => `import ${localeIdent(code)} from 'fullcalendar-ember/locales/${code}';`),
       ...cssLinks.map((c) => `import 'fullcalendar-ember/${c}';`),
       `import './${name}.css';`,
       '',
@@ -145,6 +149,7 @@ for (const [kind, dir] of sources) {
       `const options = {`,
       `  plugins: [...plugins, ${kind === 'premium' ? '...schedulerPlugins, ' : ''}${theme}ThemePlugin],`,
       ...(kind === 'premium' ? ['  schedulerLicenseKey: SCHEDULER_LICENSE_KEY,'] : []),
+      ...(localeCodes.length ? [`  locales: [${localeCodes.map(localeIdent).join(', ')}],`] : []),
       literal.slice(1, -1).replace(/^\n/, '').replace(/\s+$/, ''),
       '};',
       '',

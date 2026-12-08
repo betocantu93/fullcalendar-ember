@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { collectErrors } from './helpers.ts';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -8,17 +9,6 @@ const names = readdirSync(examplesDir)
   .filter((f) => /\.g[jt]s$/.test(f))
   .map((f) => f.replace(/\.g[jt]s$/, ''))
   .sort();
-
-export function collectErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (e) => {
-    if (!e.message.startsWith('ResizeObserver loop')) errors.push(e.message);
-  });
-  page.on('console', (m) => {
-    if (m.type() === 'error' && !m.text().startsWith('ResizeObserver loop')) errors.push(m.text());
-  });
-  return errors;
-}
 
 for (const name of names) {
   test(`example ${name} renders`, async ({ page }) => {

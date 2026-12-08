@@ -677,5 +677,226 @@
       "match": "renders resourceGroupLaneContent function"
     }
   ],
-  "examples": []
+  "examples": [
+    {
+      "upstream": "standard/packages/vanilla/examples/background-events.html",
+      "port": "examples/ember/app/examples/background-events.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/daygrid-views.html",
+      "port": "examples/ember/app/examples/daygrid-views.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/external-dragging-2cals.html",
+      "port": "examples/ember/app/examples/external-dragging-2cals.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/external-dragging-builtin.html",
+      "port": "examples/ember/app/examples/external-dragging-builtin.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/full-height.html",
+      "port": "examples/ember/app/examples/full-height.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/list-sticky-header.html",
+      "port": "examples/ember/app/examples/list-sticky-header.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/list-views.html",
+      "port": "examples/ember/app/examples/list-views.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/locales-es.html",
+      "port": "examples/ember/app/examples/locales-es.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/locales.html",
+      "port": "examples/ember/app/examples/locales.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/month-view-monarch.html",
+      "port": "examples/ember/app/examples/month-view-monarch.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/month-view.html",
+      "port": "examples/ember/app/examples/month-view.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/multimonth-view-one-col.html",
+      "port": "examples/ember/app/examples/multimonth-view-one-col.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/multimonth-view.html",
+      "port": "examples/ember/app/examples/multimonth-view.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/multiweek-view.html",
+      "port": "examples/ember/app/examples/multiweek-view.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/natural-height.html",
+      "port": "examples/ember/app/examples/natural-height.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/responsive.html",
+      "port": "examples/ember/app/examples/responsive.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/selectable.html",
+      "port": "examples/ember/app/examples/selectable.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "standard/packages/vanilla/examples/timegrid-views.html",
+      "port": "examples/ember/app/examples/timegrid-views.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/resource-add-remove.html",
+      "port": "examples/ember/app/examples/resource-add-remove.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/resource-grouping.html",
+      "port": "examples/ember/app/examples/resource-grouping.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/resource-ordering.html",
+      "port": "examples/ember/app/examples/resource-ordering.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/responsive.html",
+      "port": "examples/ember/app/examples/scheduler-responsive.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timegrid-sticky-header-monarch.html",
+      "port": "examples/ember/app/examples/timegrid-sticky-header-monarch.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timegrid-sticky-header.html",
+      "port": "examples/ember/app/examples/timegrid-sticky-header.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timegrid-views-hscroll.html",
+      "port": "examples/ember/app/examples/timegrid-views-hscroll.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-background-events.html",
+      "port": "examples/ember/app/examples/timeline-background-events.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-column-grouping.html",
+      "port": "examples/ember/app/examples/timeline-column-grouping.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-columns.html",
+      "port": "examples/ember/app/examples/timeline-columns.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-external-dragging.html",
+      "port": "examples/ember/app/examples/timeline-external-dragging.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-full-height.html",
+      "port": "examples/ember/app/examples/timeline-full-height.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-no-interaction.html",
+      "port": "examples/ember/app/examples/timeline-no-interaction.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-no-overlap.html",
+      "port": "examples/ember/app/examples/timeline-no-overlap.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-no-resources.html",
+      "port": "examples/ember/app/examples/timeline-no-resources.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-scale.html",
+      "port": "examples/ember/app/examples/timeline-scale.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-selectable.html",
+      "port": "examples/ember/app/examples/timeline-selectable.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-sticky-header-monarch.html",
+      "port": "examples/ember/app/examples/timeline-sticky-header-monarch.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline-sticky-header.html",
+      "port": "examples/ember/app/examples/timeline-sticky-header.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/timeline.html",
+      "port": "examples/ember/app/examples/timeline.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/virtual-resource-grouping.html",
+      "port": "examples/ember/app/examples/virtual-resource-grouping.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/virtual-timeline-column-grouping.html",
+      "port": "examples/ember/app/examples/virtual-timeline-column-grouping.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "premium/packages/vanilla-scheduler/examples/virtual-timeline.html",
+      "port": "examples/ember/app/examples/virtual-timeline.gjs",
+      "status": "ported"
+    },
+    {
+      "upstream": "examples/vue3/src/DemoApp.vue",
+      "port": "examples/ember/app/examples/demo-app.gts",
+      "status": "ported"
+    },
+    {
+      "upstream": "examples/vue3-scheduler/src/DemoApp.vue",
+      "port": "examples/ember/app/examples/demo-app-scheduler.gts",
+      "status": "ported"
+    }
+  ],
+  "emberAdditions": [
+    "examples/ember/app/examples/time-zones.gts",
+    "examples/ember/app/examples/theming.gts",
+    "examples/ember/app/examples/custom-rendering.gts"
+  ]
 }

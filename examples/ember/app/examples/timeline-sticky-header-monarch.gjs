@@ -3,7 +3,7 @@ import FullCalendar from 'fullcalendar-ember';
 import { plugins } from 'fullcalendar-ember/all';
 import monarchThemePlugin from 'fullcalendar-ember/themes/monarch';
 import { plugins as schedulerPlugins } from 'fullcalendar-scheduler/all';
-import { SCHEDULER_LICENSE_KEY } from '../lib/license.js';
+import { SCHEDULER_LICENSE_KEY } from '../lib/license.ts';
 import 'fullcalendar-ember/skeleton.css';
 import 'fullcalendar-ember/themes/monarch/theme.css';
 import 'fullcalendar-ember/themes/monarch/palettes/purple.css';

@@ -1,0 +1,42 @@
+.ex-custom-rendering {
+  font-family: Arial, Helvetica Neue, Helvetica, sans-serif;
+  font-size: 14px;
+}
+
+.ex-custom-rendering .toolbar {
+  background: #eee;
+  border-bottom: 1px solid #ddd;
+  padding: 0 10px;
+  line-height: 40px;
+  font-size: 12px;
+}
+
+.ex-custom-rendering .calendar {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 10px;
+}
+
+.ex-custom-rendering .cr-event {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ex-custom-rendering .cr-day-header {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+}
+
+.ex-custom-rendering .cr-more-many {
+  color: #c0392b;
+}
+
+.ex-custom-rendering .cr-empty {
+  padding: 2em;
+  text-align: center;
+  color: #666;
+}

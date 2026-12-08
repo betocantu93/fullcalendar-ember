@@ -2,6 +2,7 @@
 import FullCalendar from 'fullcalendar-ember';
 import { plugins } from 'fullcalendar-ember/all';
 import classicThemePlugin from 'fullcalendar-ember/themes/classic';
+import esLocale from 'fullcalendar-ember/locales/es';
 import 'fullcalendar-ember/skeleton.css';
 import 'fullcalendar-ember/themes/classic/theme.css';
 import 'fullcalendar-ember/themes/classic/palette.css';
@@ -9,6 +10,7 @@ import './locales-es.css';
 
 const options = {
   plugins: [...plugins, classicThemePlugin],
+  locales: [esLocale],
   headerToolbar: {
     left: 'prev,next today',
     center: 'title',

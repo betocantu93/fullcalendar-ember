@@ -1,0 +1,50 @@
+.ex-timeline-external-dragging {
+  margin-top: 40px;
+  font-size: 14px;
+  font-family: Arial, Helvetica Neue, Helvetica, sans-serif;
+}
+
+.ex-timeline-external-dragging #wrap {
+  width: 1100px;
+  margin: 0 auto;
+}
+
+.ex-timeline-external-dragging #external-events {
+  float: left;
+  width: 150px;
+  padding: 0 10px;
+  border: 1px solid #ccc;
+  background: #eee;
+  text-align: left;
+}
+
+.ex-timeline-external-dragging #external-events h4 {
+  font-size: 16px;
+  margin-top: 0;
+  padding-top: 1em;
+}
+
+.ex-timeline-external-dragging #external-events .fc-event {
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.ex-timeline-external-dragging #external-events p {
+  margin: 1.5em 0;
+  font-size: 11px;
+  color: #666;
+}
+
+.ex-timeline-external-dragging #external-events p input {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.ex-timeline-external-dragging .calendar {
+  float: right;
+  width: 1100px;
+}
+
+.ex-timeline-external-dragging .clear {
+  clear: both;
+}
