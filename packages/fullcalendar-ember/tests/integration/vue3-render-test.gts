@@ -13,7 +13,11 @@ import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import type { TOC } from '@ember/component/template-only';
 import { TrackedArray, TrackedObject } from 'tracked-built-ins';
-import FullCalendar, { type CalendarOptions, type EventApi, type FullCalendarRef } from 'fullcalendar-ember';
+import FullCalendar, {
+  type CalendarOptions,
+  type EventApi,
+  type FullCalendarRef,
+} from 'fullcalendar-ember';
 import classicThemePlugin from 'fullcalendar-ember/themes/classic';
 import dayGridPlugin from 'fullcalendar-ember/daygrid';
 import { anyElsIntersect, createRef, wait } from '../helpers/index.ts';
@@ -31,13 +35,19 @@ const weekendClass = (info: { date: Date }) => {
   return day === 0 || day === 6 ? 'my-weekend' : '';
 };
 
-const I: TOC<{ Args: { arg: { event: EventApi } } }> = <template><i>{{@arg.event.title}}</i></template>;
+const I: TOC<{ Args: { arg: { event: EventApi } } }> = <template>
+  <i>{{@arg.event.title}}</i>
+</template>;
 
 module('vue3: render.test.ts', function (hooks) {
   setupRenderingTest(hooks);
 
   test('renders', async function (assert) {
-    await render(<template><FullCalendar class="test-root" @options={{DEFAULT_OPTIONS}} /></template>);
+    await render(
+      <template>
+        <FullCalendar class="test-root" @options={{DEFAULT_OPTIONS}} />
+      </template>,
+    );
     assert.dom('.test-root').exists();
   });
 
@@ -66,7 +76,9 @@ module('vue3: render.test.ts', function (hooks) {
     }
     const state = new State();
 
-    await render(<template><FullCalendar @options={{state.options}} /></template>);
+    await render(
+      <template><FullCalendar @options={{state.options}} /></template>,
+    );
     assert.dom('.my-weekend').exists();
 
     // it's easy for the component to detect this change because the whole options object changes.
@@ -114,7 +126,9 @@ module('vue3: render.test.ts', function (hooks) {
     }
     const state = new State();
 
-    await render(<template><FullCalendar @options={{state.options}} /></template>);
+    await render(
+      <template><FullCalendar @options={{state.options}} /></template>,
+    );
 
     assert.dom('.my-event').exists({ count: 1 });
     assert.dom('.my-weekend').exists();
@@ -143,7 +157,11 @@ module('vue3: render.test.ts', function (hooks) {
 
   test('should expose an API', async function (assert) {
     const ref = createRef<FullCalendarRef>();
-    await render(<template><FullCalendar @options={{DEFAULT_OPTIONS}} @ref={{ref.set}} /></template>);
+    await render(
+      <template>
+        <FullCalendar @options={{DEFAULT_OPTIONS}} @ref={{ref.set}} />
+      </template>,
+    );
     const calendarApi = ref.current!.getApi();
     assert.ok(calendarApi);
 
@@ -171,7 +189,10 @@ module('vue3: render.test.ts', function (hooks) {
         return this.fullCalendar!.getApi().getDate();
       }
       <template>
-        <div><FullCalendar @options={{DEFAULT_OPTIONS}} @ref={{this.setFullCalendar}} /></div>
+        <div><FullCalendar
+            @options={{DEFAULT_OPTIONS}}
+            @ref={{this.setFullCalendar}}
+          /></div>
       </template>
     }
 
@@ -204,7 +225,10 @@ module('vue3: render.test.ts', function (hooks) {
 
   // toolbar/event non-reactivity
 
-  function buildOptionManip(calendarViewDidMount?: () => void, calendarEventContent?: () => void) {
+  function buildOptionManip(
+    calendarViewDidMount?: () => void,
+    calendarEventContent?: () => void,
+  ) {
     // COMPONENT_FOR_OPTION_MANIP: `reactive({...})` becomes a TrackedObject
     const calendarOptions = new TrackedObject<CalendarOptions>({
       ...DEFAULT_OPTIONS,
@@ -268,7 +292,9 @@ module('vue3: render.test.ts', function (hooks) {
     await render(
       <template>
         <div>
-          <div>calendarHeight: {{c.calendarOptions.height}} {{c.state.something}}</div>
+          <div>calendarHeight:
+            {{c.calendarOptions.height}}
+            {{c.state.something}}</div>
           <FullCalendar @options={{c.calendarOptions}} />
         </div>
       </template>,
@@ -290,7 +316,9 @@ module('vue3: render.test.ts', function (hooks) {
 
   function buildEventManip() {
     // COMPONENT_FOR_EVENT_MANIP
-    const events = new TrackedArray([new TrackedObject({ title: 'event0', start: INITIAL_DATE })]);
+    const events = new TrackedArray([
+      new TrackedObject({ title: 'event0', start: INITIAL_DATE }),
+    ]);
     const calendarOptions = new TrackedObject<CalendarOptions>({
       ...DEFAULT_OPTIONS,
       eventClass: 'my-event',
@@ -299,7 +327,9 @@ module('vue3: render.test.ts', function (hooks) {
     return {
       calendarOptions,
       addEvent() {
-        events.push(new TrackedObject({ title: 'event1', start: INITIAL_DATE }));
+        events.push(
+          new TrackedObject({ title: 'event1', start: INITIAL_DATE }),
+        );
       },
       updateTitle(title: string) {
         events[0]!.title = title;
@@ -309,7 +339,9 @@ module('vue3: render.test.ts', function (hooks) {
 
   test('reacts to event adding', async function (assert) {
     const c = buildEventManip();
-    await render(<template><FullCalendar @options={{c.calendarOptions}} /></template>);
+    await render(
+      <template><FullCalendar @options={{c.calendarOptions}} /></template>,
+    );
     assert.dom('.my-event').exists({ count: 1 });
 
     c.addEvent();
@@ -319,7 +351,9 @@ module('vue3: render.test.ts', function (hooks) {
 
   test('reacts to event property changes', async function (assert) {
     const c = buildEventManip();
-    await render(<template><FullCalendar @options={{c.calendarOptions}} /></template>);
+    await render(
+      <template><FullCalendar @options={{c.calendarOptions}} /></template>,
+    );
     assert.dom('.my-event').includesText('event0');
 
     c.updateTitle('another title');
@@ -331,7 +365,10 @@ module('vue3: render.test.ts', function (hooks) {
 
   test('can receive an async event function', async function (assert) {
     // EVENT_FUNC_COMPONENT
-    function fetchEvents(_fetchInfo: unknown, successCallback: (events: object[]) => void) {
+    function fetchEvents(
+      _fetchInfo: unknown,
+      successCallback: (events: object[]) => void,
+    ) {
       setTimeout(() => {
         successCallback([
           { title: 'event0', start: INITIAL_DATE },
@@ -345,7 +382,9 @@ module('vue3: render.test.ts', function (hooks) {
       events: fetchEvents,
     };
 
-    await render(<template><FullCalendar @options={{calendarOptions}} /></template>);
+    await render(
+      <template><FullCalendar @options={{calendarOptions}} /></template>,
+    );
     await wait(100); // more than event function's setTimeout
     assert.dom('.my-event').exists({ count: 2 });
   });
@@ -376,7 +415,9 @@ module('vue3: render.test.ts', function (hooks) {
     }
     const state = new State();
 
-    await render(<template><FullCalendar @options={{state.calendarOptions}} /></template>);
+    await render(
+      <template><FullCalendar @options={{state.calendarOptions}} /></template>,
+    );
     assert.dom('.my-event').exists({ count: 0 });
 
     state.markNotFirst();
@@ -400,16 +441,21 @@ module('vue3: render.test.ts', function (hooks) {
     await render(
       <template>
         <FullCalendar @options={{calendarOptions}}>
-          <:eventContent as |arg|><b>{{arg.timeText}}</b><i>{{arg.event.title}}</i></:eventContent>
+          <:eventContent as |arg|><b>{{arg.timeText}}</b><i
+            >{{arg.event.title}}</i></:eventContent>
         </FullCalendar>
       </template>,
     );
 
-    assert.dom('i', document.querySelectorAll('.my-event')[0]).exists({ count: 1 });
+    assert
+      .dom('i', document.querySelectorAll('.my-event')[0])
+      .exists({ count: 1 });
 
     resetEvents();
     await settled();
-    assert.dom('i', document.querySelectorAll('.my-event')[0]).exists({ count: 1 });
+    assert
+      .dom('i', document.querySelectorAll('.my-event')[0])
+      .exists({ count: 1 });
   });
 
   test('calls nested vue lifecycle methods when in custom content', async function (assert) {
@@ -429,7 +475,9 @@ module('vue3: render.test.ts', function (hooks) {
         super.willDestroy();
         beforeUnmountCalled = true;
       }
-      <template><div>{{@event.title}}</div></template>
+      <template>
+        <div>{{@event.title}}</div>
+      </template>
     }
 
     const calendarOptions: CalendarOptions = {
@@ -440,7 +488,9 @@ module('vue3: render.test.ts', function (hooks) {
     await render(
       <template>
         <FullCalendar @options={{calendarOptions}}>
-          <:eventContent as |arg|><EventContent @event={{arg.event}} /></:eventContent>
+          <:eventContent as |arg|><EventContent
+              @event={{arg.event}}
+            /></:eventContent>
         </FullCalendar>
       </template>,
     );
@@ -467,7 +517,8 @@ module('vue3: render.test.ts', function (hooks) {
     await render(
       <template>
         <FullCalendar @options={{calendarOptions}}>
-          <:eventContent as |arg|><b>{{arg.timeText}}</b><i>{{arg.event.title}}</i></:eventContent>
+          <:eventContent as |arg|><b>{{arg.timeText}}</b><i
+            >{{arg.event.title}}</i></:eventContent>
         </FullCalendar>
       </template>,
     );
@@ -494,7 +545,8 @@ module('vue3: render.test.ts', function (hooks) {
     await render(
       <template>
         <FullCalendar @options={{calendarOptions}}>
-          <:eventContent as |arg|><b>{{arg.timeText}}</b><i>{{arg.event.title}}</i></:eventContent>
+          <:eventContent as |arg|><b>{{arg.timeText}}</b><i
+            >{{arg.event.title}}</i></:eventContent>
         </FullCalendar>
       </template>,
     );
@@ -519,12 +571,15 @@ module('vue3: render.test.ts', function (hooks) {
     await render(
       <template>
         <FullCalendar @options={{calendarOptions}}>
-          <:eventContent as |arg|><b>{{arg.timeText}}</b><i>{{arg.event.title}}</i></:eventContent>
+          <:eventContent as |arg|><b>{{arg.timeText}}</b><i
+            >{{arg.event.title}}</i></:eventContent>
         </FullCalendar>
       </template>,
     );
 
-    assert.dom('i', document.querySelectorAll('.my-event')[0]).exists({ count: 1 });
+    assert
+      .dom('i', document.querySelectorAll('.my-event')[0])
+      .exists({ count: 1 });
   });
 
   // component with vue slots AND custom render func that returns vanilla-js-style objects
@@ -540,9 +595,13 @@ module('vue3: render.test.ts', function (hooks) {
       },
     };
 
-    await render(<template><FullCalendar @options={{calendarOptions}} /></template>);
+    await render(
+      <template><FullCalendar @options={{calendarOptions}} /></template>,
+    );
 
-    assert.dom('i', document.querySelectorAll('.my-event')[0]).exists({ count: 1 });
+    assert
+      .dom('i', document.querySelectorAll('.my-event')[0])
+      .exists({ count: 1 });
   });
 
   // event rendering and did-mount hooks
@@ -572,7 +631,9 @@ module('vue3: render.test.ts', function (hooks) {
     let didMountCalled = false;
     const calendarOptions: CalendarOptions = {
       ...DEFAULT_OPTIONS,
-      events: [{ title: 'Event 1', start: INITIAL_DATE, display: 'background' }],
+      events: [
+        { title: 'Event 1', start: INITIAL_DATE, display: 'background' },
+      ],
       backgroundEventDidMount: (eventInfo) => {
         assert.ok(eventInfo.el);
         didMountCalled = true;
@@ -593,7 +654,9 @@ module('vue3: render.test.ts', function (hooks) {
 
   test('can use component defined in higher contexts', async function (assert) {
     // COMPONENT_USING_ROOT_OPTIONS_IN_SLOT
-    const OtherComponent = <template><i>other component</i></template>;
+    const OtherComponent = <template>
+      <i>other component</i>
+    </template>;
     const calendarOptions: CalendarOptions = {
       ...DEFAULT_OPTIONS,
       eventClass: 'my-event',
@@ -608,7 +671,9 @@ module('vue3: render.test.ts', function (hooks) {
       </template>,
     );
 
-    assert.dom('i', document.querySelectorAll('.my-event')[0]).exists({ count: 1 });
+    assert
+      .dom('i', document.querySelectorAll('.my-event')[0])
+      .exists({ count: 1 });
   });
 
   test('allows plugin access for slots', async function (assert) {
@@ -623,7 +688,9 @@ module('vue3: render.test.ts', function (hooks) {
 
     class Hello extends Component {
       @service declare i18n: I18n;
-      <template><b>{{this.i18n.t "message.hello"}}</b></template>
+      <template>
+        <b>{{this.i18n.t "message.hello"}}</b>
+      </template>
     }
 
     const calendarOptions: CalendarOptions = {
@@ -652,7 +719,9 @@ module('vue3: render.test.ts', function (hooks) {
     class Loader {
       @tracked DynamicEvent?: typeof import('./dynamic-event.gts').default;
       constructor() {
-        void import('./dynamic-event.gts').then((m) => (this.DynamicEvent = m.default));
+        void import('./dynamic-event.gts').then(
+          (m) => (this.DynamicEvent = m.default),
+        );
       }
     }
     const loader = new Loader();
@@ -666,7 +735,9 @@ module('vue3: render.test.ts', function (hooks) {
       <template>
         <FullCalendar @options={{calendarOptions}}>
           <:eventContent as |arg|>
-            {{#if loader.DynamicEvent}}<loader.DynamicEvent @event={{arg.event}} />{{/if}}
+            {{#if loader.DynamicEvent}}<loader.DynamicEvent
+                @event={{arg.event}}
+              />{{/if}}
           </:eventContent>
         </FullCalendar>
       </template>,
@@ -674,7 +745,9 @@ module('vue3: render.test.ts', function (hooks) {
     await wait(100);
     await settled();
 
-    assert.dom('.dynamic-event', document.querySelectorAll('.my-event')[0]).exists({ count: 1 });
+    assert
+      .dom('.dynamic-event', document.querySelectorAll('.my-event')[0])
+      .exists({ count: 1 });
   });
 
   // slots data binding

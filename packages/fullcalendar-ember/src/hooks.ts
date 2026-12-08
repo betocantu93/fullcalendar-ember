@@ -38,7 +38,11 @@ export function useCalendarController(): CalendarController {
             {
               get(_target, buttonProp, buttonReceiver) {
                 void revision.value; // see above technique
-                return Reflect.get(getButtonState(), buttonProp, buttonReceiver) as unknown;
+                return Reflect.get(
+                  getButtonState(),
+                  buttonProp,
+                  buttonReceiver,
+                ) as unknown;
               },
             },
           );

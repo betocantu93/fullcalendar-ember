@@ -37,12 +37,19 @@ export function blockMeta(name: string): BlockMeta {
 }
 
 export function isBlockMeta(value: unknown): value is BlockMeta {
-  return typeof value === 'object' && value !== null && BLOCK_META.get((value as BlockMeta).name) === value;
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    BLOCK_META.get((value as BlockMeta).name) === value
+  );
 }
 
 /** Is `value` something Glimmer can render as a component (a class or template-only component)? */
 export function isComponent(value: unknown): value is object {
-  if ((typeof value !== 'function' && typeof value !== 'object') || value === null) {
+  if (
+    (typeof value !== 'function' && typeof value !== 'object') ||
+    value === null
+  ) {
     return false;
   }
   try {
@@ -52,11 +59,16 @@ export function isComponent(value: unknown): value is object {
   }
 }
 
-/** For the template: the component to render for a CustomRendering, or undefined. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- render props differ per slot
-export function renderableComponent(generatorMeta: unknown): ContentComponent<any> | undefined {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return isComponent(generatorMeta) ? (generatorMeta as ContentComponent<any>) : undefined;
+type AnyContentComponent = ContentComponent<any>;
+
+/** For the template: the component to render for a CustomRendering, or undefined. */
+export function renderableComponent(
+  generatorMeta: unknown,
+): AnyContentComponent | undefined {
+  return isComponent(generatorMeta)
+    ? (generatorMeta as AnyContentComponent)
+    : undefined;
 }
 
 /*
@@ -83,11 +95,16 @@ function isContentOption(name: string): boolean {
   return CONTENT_OPTIONS.has(name) || /Content$/.test(name);
 }
 
-function prepareViewOptions(viewOptions: Record<string, unknown>): Record<string, unknown> {
+function prepareViewOptions(
+  viewOptions: Record<string, unknown>,
+): Record<string, unknown> {
   let out: Record<string, unknown> | undefined;
   for (const name in viewOptions) {
     const value = viewOptions[name];
-    if ((name === 'content' || name === 'component' || isContentOption(name)) && isComponent(value)) {
+    if (
+      (name === 'content' || name === 'component' || isContentOption(name)) &&
+      isComponent(value)
+    ) {
       out ??= { ...viewOptions };
       out[name] = wrapComponent(value);
     }
@@ -100,12 +117,20 @@ function prepareViewOptions(viewOptions: Record<string, unknown>): Record<string
  * view's `content`/`component`) with cached wrapper functions. Returns the same object when there is
  * nothing to replace, so unchanged options keep their identity.
  */
-export function prepareContentOptions(options: Record<string, unknown>): Record<string, unknown> {
+export function prepareContentOptions(
+  options: Record<string, unknown>,
+): Record<string, unknown> {
   for (const name in options) {
     const value = options[name];
     if (isContentOption(name) && isComponent(value)) {
       options[name] = wrapComponent(value);
     }
+  }
+
+  // resource-timeline column specs: `resourceColumns: [{ headerContent, cellContent }]`
+  const columns = options['resourceColumns'];
+  if (Array.isArray(columns)) {
+    options['resourceColumns'] = memoizeColumns(columns);
   }
 
   const views = options['views'];
@@ -125,7 +150,7 @@ export function prepareContentOptions(options: Record<string, unknown>): Record<
       }
     }
     if (newViews) {
-      options['views'] = memoizeViews(views as object, newViews);
+      options['views'] = memoizeViews(views, newViews);
     }
   }
 
@@ -133,21 +158,34 @@ export function prepareContentOptions(options: Record<string, unknown>): Record<
 }
 
 /* A new `views` object would look like a change on every diff: keep one per source object. */
-const PREPARED_VIEWS = new WeakMap<object, { source: string; prepared: Record<string, unknown> }>();
+const PREPARED_VIEWS = new WeakMap<
+  object,
+  { source: string; prepared: Record<string, unknown> }
+>();
 
-function memoizeViews(source: object, prepared: Record<string, unknown>): Record<string, unknown> {
+function memoizeViews(
+  source: object,
+  prepared: Record<string, unknown>,
+): Record<string, unknown> {
   const key = Object.keys(prepared)
     .map((k) => k)
     .join(',');
   const cached = PREPARED_VIEWS.get(source);
-  if (cached && cached.source === key && shallowSame(cached.prepared, prepared)) {
+  if (
+    cached &&
+    cached.source === key &&
+    shallowSame(cached.prepared, prepared)
+  ) {
     return cached.prepared;
   }
   PREPARED_VIEWS.set(source, { source: key, prepared });
   return prepared;
 }
 
-function shallowSame(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+function shallowSame(
+  a: Record<string, unknown>,
+  b: Record<string, unknown>,
+): boolean {
   const aKeys = Object.keys(a);
   if (aKeys.length !== Object.keys(b).length) {
     return false;
@@ -167,4 +205,41 @@ function shallowSame(a: Record<string, unknown>, b: Record<string, unknown>): bo
       shallowSame(av as Record<string, unknown>, bv as Record<string, unknown>)
     );
   });
+}
+
+/* Column specs with component-valued `headerContent`/`cellContent`, wrapped; one result per array. */
+const PREPARED_COLUMNS = new WeakMap<
+  unknown[],
+  { length: number; prepared: unknown[] }
+>();
+
+function memoizeColumns(columns: unknown[]): unknown[] {
+  if (
+    !columns.some(
+      (col) =>
+        col && typeof col === 'object' && Object.values(col).some(isComponent),
+    )
+  ) {
+    return columns;
+  }
+  const cached = PREPARED_COLUMNS.get(columns);
+  const prepared = columns.map((col) =>
+    col && typeof col === 'object'
+      ? prepareViewOptions(col as Record<string, unknown>)
+      : col,
+  );
+  if (
+    cached &&
+    cached.length === prepared.length &&
+    cached.prepared.every((c, i) =>
+      shallowSame(
+        c as Record<string, unknown>,
+        prepared[i] as Record<string, unknown>,
+      ),
+    )
+  ) {
+    return cached.prepared;
+  }
+  PREPARED_COLUMNS.set(columns, { length: prepared.length, prepared });
+  return prepared;
 }

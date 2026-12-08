@@ -8,7 +8,9 @@ import type { ContentOptionName } from './-private/options.ts';
 
 export type { ContentOptionName };
 
-type FirstParam<Func> = Func extends (...args: infer P) => unknown ? P[0] : never;
+type FirstParam<Func> = Func extends (...args: infer P) => unknown
+  ? P[0]
+  : never;
 
 /**
  * The argument FullCalendar passes to a content option: `EventDisplayInfo` for `eventContent`,
@@ -16,10 +18,16 @@ type FirstParam<Func> = Func extends (...args: infer P) => unknown ? P[0] : neve
  * typed once `fullcalendar-scheduler` is imported somewhere in the program (it augments the
  * options); until then their argument is `any`.
  */
-export type ContentArg<Name extends string> = Name extends keyof VanillaCalendarOptions
-  ? FirstParam<Extract<NonNullable<VanillaCalendarOptions[Name]>, (...args: never[]) => unknown>>
-  : // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    any;
+export type ContentArg<Name extends string> =
+  Name extends keyof VanillaCalendarOptions
+    ? FirstParam<
+        Extract<
+          NonNullable<VanillaCalendarOptions[Name]>,
+          (...args: never[]) => unknown
+        >
+      >
+    : // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      any;
 
 /** A component that renders a content slot. It receives FullCalendar's render props as `@arg`. */
 export type ContentComponent<Arg> = ComponentLike<{ Args: { arg: Arg } }>;
@@ -32,10 +40,17 @@ export type ContentComponent<Arg> = ComponentLike<{ Args: { arg: Arg } }>;
 export type EmberContentGenerator<Arg> =
   | ContentGenerator<Arg>
   | ContentComponent<Arg>
-  | ((arg: Arg) => ContentComponent<Arg> | ReturnType<Extract<ContentGenerator<Arg>, (arg: Arg) => unknown>>);
+  | ((
+      arg: Arg,
+    ) =>
+      | ContentComponent<Arg>
+      | ReturnType<Extract<ContentGenerator<Arg>, (arg: Arg) => unknown>>);
 
 /** FullCalendar's options, with content options that also accept components. */
-export type CalendarOptions = Omit<VanillaCalendarOptions, ContentOptionName> & {
+export type CalendarOptions = Omit<
+  VanillaCalendarOptions,
+  ContentOptionName
+> & {
   [Name in ContentOptionName]?: EmberContentGenerator<ContentArg<Name>>;
 };
 

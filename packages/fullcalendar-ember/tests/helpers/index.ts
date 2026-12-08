@@ -15,7 +15,10 @@ export function anyElsIntersect(els: Element[]): [Element, Element] | false {
 
 export function rectsIntersect(rect0: DOMRect, rect1: DOMRect): boolean {
   return (
-    rect0.left < rect1.right && rect0.right > rect1.left && rect0.top < rect1.bottom && rect0.bottom > rect1.top
+    rect0.left < rect1.right &&
+    rect0.right > rect1.left &&
+    rect0.top < rect1.bottom &&
+    rect0.bottom > rect1.top
   );
 }
 
@@ -25,7 +28,10 @@ export function wait(ms: number): Promise<void> {
 }
 
 /** Captures the `@ref` of a `<FullCalendar>`, like a React ref or a Vue template ref. */
-export function createRef<T>(): { current: T | null; set: (value: T | null) => void } {
+export function createRef<T>(): {
+  current: T | null;
+  set: (value: T | null) => void;
+} {
   const ref = {
     current: null as T | null,
     set: (value: T | null) => {

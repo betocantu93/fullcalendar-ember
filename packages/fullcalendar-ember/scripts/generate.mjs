@@ -4,7 +4,14 @@
 //   shipped by the installed `fullcalendar`.
 // - dist-css/: the stylesheets (`skeleton.css`, `themes/<name>/theme.css`, palettes), copied from
 //   `fullcalendar` so `import 'fullcalendar-ember/skeleton.css'` works like `@fullcalendar/vue3/skeleton.css`.
-import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +23,14 @@ const fcRoot = dirname(require.resolve('fullcalendar/package.json'));
 const localesDir = join(root, 'src/locales');
 rmSync(localesDir, { recursive: true, force: true });
 mkdirSync(localesDir, { recursive: true });
-const codes = readdirSync(join(fcRoot, 'locales')).filter((d) => statSync(join(fcRoot, 'locales', d)).isDirectory());
+const codes = readdirSync(join(fcRoot, 'locales')).filter((d) =>
+  statSync(join(fcRoot, 'locales', d)).isDirectory(),
+);
 for (const code of codes) {
-  writeFileSync(join(localesDir, `${code}.ts`), `export { default } from 'fullcalendar/locales/${code}';\n`);
+  writeFileSync(
+    join(localesDir, `${code}.ts`),
+    `export { default } from 'fullcalendar/locales/${code}';\n`,
+  );
 }
 
 const cssOut = join(root, 'dist-css');

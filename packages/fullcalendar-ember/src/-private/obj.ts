@@ -9,7 +9,8 @@ are proxies with their own classes, and the snapshot we compare against is a pla
 Reading every nested value here is what makes in-place changes reactive: the comparison runs inside
 an autotracked modifier, so it consumes each tracked array, object and property it visits.
 */
-const hasOwn = Object.prototype.hasOwnProperty;
+const hasOwn = (obj: object, key: string) =>
+  Object.prototype.hasOwnProperty.call(obj, key);
 
 export function deepEqual(a: unknown, b: unknown): boolean {
   if (a === b) {
@@ -38,10 +39,17 @@ export function deepEqual(a: unknown, b: unknown): boolean {
     }
 
     if (a instanceof Date || b instanceof Date) {
-      return a instanceof Date && b instanceof Date && a.valueOf() === b.valueOf();
+      return (
+        a instanceof Date && b instanceof Date && a.valueOf() === b.valueOf()
+      );
     }
     if (a instanceof RegExp || b instanceof RegExp) {
-      return a instanceof RegExp && b instanceof RegExp && a.source === b.source && a.flags === b.flags;
+      return (
+        a instanceof RegExp &&
+        b instanceof RegExp &&
+        a.source === b.source &&
+        a.flags === b.flags
+      );
     }
     if (!isPlainish(a) || !isPlainish(b)) {
       // class instances: equal when they are the same kind of value and print the same
@@ -50,7 +58,8 @@ export function deepEqual(a: unknown, b: unknown): boolean {
       return (
         proto === Object.getPrototypeOf(b) &&
         proto?.toString !== Object.prototype.toString &&
-        String(a) === String(b)
+        (a as { toString(): string }).toString() ===
+          (b as { toString(): string }).toString()
       );
     }
 
@@ -63,7 +72,7 @@ export function deepEqual(a: unknown, b: unknown): boolean {
     }
     while (length-- !== 0) {
       const key = keys[length]!;
-      if (!hasOwn.call(bObj, key) || !deepEqual(aObj[key], bObj[key])) {
+      if (!hasOwn(bObj, key) || !deepEqual(aObj[key], bObj[key])) {
         return false;
       }
     }
@@ -91,10 +100,13 @@ export function deepCopy<T>(input: T): T {
   return input;
 }
 
-export function mapHash<V, R>(input: Record<string, V>, func: (value: V, key: string) => R): Record<string, R> {
+export function mapHash<V, R>(
+  input: Record<string, V>,
+  func: (value: V, key: string) => R,
+): Record<string, R> {
   const output: Record<string, R> = {};
   for (const key in input) {
-    if (hasOwn.call(input, key)) {
+    if (hasOwn(input, key)) {
       output[key] = func(input[key]!, key);
     }
   }

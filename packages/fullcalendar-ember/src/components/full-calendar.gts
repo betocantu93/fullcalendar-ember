@@ -32,6 +32,13 @@ export interface FullCalendarSignature {
 
 type BlockPresence = Partial<Record<keyof FullCalendarBlocks, boolean>>;
 
+interface PendingUpdate {
+  element: HTMLDivElement;
+  options: Record<string, unknown>;
+  /** null: create the calendar */
+  changedOptionNames: string[] | null;
+}
+
 /** Args of `<FullCalendar>` that are not calendar options. */
 const OWN_ARGS = new Set(['options', 'deepChangeDetection', 'ref']);
 
@@ -72,7 +79,10 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
   private optionSnapshot: Record<string, unknown> = {}; // for diffing
   private customRenderingMap = new Map<string, CustomRendering<unknown>>();
   private rerenderToken: unknown = null;
-  private handleCustomRendering: (customRendering: CustomRendering<unknown>) => void;
+  private pendingUpdate: PendingUpdate | null = null;
+  private handleCustomRendering: (
+    customRendering: CustomRendering<unknown>,
+  ) => void;
 
   constructor(owner: Owner, args: FullCalendarArgs) {
     super(owner, args);
@@ -85,9 +95,11 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
       this.customRenderingMap = customRenderingMap; // the same Map, mutated: renderId invalidates
       this.scheduleRerender();
     });
-    this.handleCustomRendering = customRenderingStore.handle.bind(customRenderingStore);
+    this.handleCustomRendering =
+      customRenderingStore.handle.bind(customRenderingStore);
 
     registerDestructor(this, () => {
+      this.pendingUpdate = null;
       const { calendar } = this;
       if (calendar) {
         this.calendar = null;
@@ -128,19 +140,32 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
     });
   }
 
-  /** @internal called by the modifier on install and whenever an option changes. */
+  /**
+   * @internal called by the modifier on install and whenever something it read changes.
+   *
+   * Only reads and diffs here. Creating the calendar and resetting options call user callbacks
+   * synchronously (`datesSet`, `eventsSet`, `viewDidMount`...), and a callback that sets tracked
+   * state read during this render (`@events`, say) would trip Ember's "updated a value after using
+   * it in the same computation" assertion. So the calendar work runs in a microtask, outside the
+   * render: still before the browser paints, and awaited by `settled()`.
+   */
   _sync(element: HTMLDivElement, blocks: BlockPresence) {
     const extraOptions = this.buildExtraOptions(blocks);
     const options = this.buildOptions();
 
-    if (!this.calendar) {
+    if (!this.calendar && !this.pendingUpdate) {
       // initialize snapshot
       for (const optionName in options) {
-        this.optionSnapshot[optionName] = this.snapshotValue(optionName, options[optionName]);
+        this.optionSnapshot[optionName] = this.snapshotValue(
+          optionName,
+          options[optionName],
+        );
       }
-      const calendar = (this.calendar = new Calendar(element, { ...options, ...extraOptions }));
-      calendar.render();
-      this.args.ref?.(this);
+      this.schedule({
+        element,
+        options: { ...options, ...extraOptions },
+        changedOptionNames: null,
+      });
       return;
     }
 
@@ -169,15 +194,55 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
       }
     }
 
-    if (changedOptionNames.length) {
-      this.calendar.resetOptions({ ...options, ...extraOptions }, changedOptionNames);
+    if (this.pendingUpdate) {
+      // not applied yet: apply the latest options, with every name changed since
+      const pending = this.pendingUpdate;
+      pending.options = { ...options, ...extraOptions };
+      if (pending.changedOptionNames) {
+        for (const name of changedOptionNames) {
+          if (!pending.changedOptionNames.includes(name)) {
+            pending.changedOptionNames.push(name);
+          }
+        }
+      }
+    } else if (changedOptionNames.length) {
+      this.schedule({
+        element,
+        options: { ...options, ...extraOptions },
+        changedOptionNames,
+      });
     }
+  }
+
+  private schedule(update: PendingUpdate) {
+    this.pendingUpdate = update;
+    const token = waiter.beginAsync();
+    queueMicrotask(() => {
+      waiter.endAsync(token);
+      const pending = this.pendingUpdate;
+      this.pendingUpdate = null;
+      if (!pending || isDestroying(this)) {
+        return;
+      }
+      if (!pending.changedOptionNames) {
+        const calendar = (this.calendar = new Calendar(
+          pending.element,
+          pending.options,
+        ));
+        calendar.render();
+        this.args.ref?.(this);
+      } else if (this.calendar && pending.changedOptionNames.length) {
+        this.calendar.resetOptions(pending.options, pending.changedOptionNames);
+      }
+    });
   }
 
   /** `@options` merged with every other arg that is an option (explicit args win). */
   private buildOptions(): Record<string, unknown> {
     const { args } = this;
-    const options: Record<string, unknown> = { ...(args.options as Record<string, unknown>) };
+    const options: Record<string, unknown> = {
+      ...(args.options as Record<string, unknown>),
+    };
 
     for (const name of Object.keys(args)) {
       if (!OWN_ARGS.has(name)) {
@@ -207,7 +272,7 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
     return {
       handleCustomRendering: this.handleCustomRendering,
       customRenderingMetaMap,
-    } as CalendarOptions;
+    };
   }
 
   private isDeep(optionName: string, value: unknown): boolean {
