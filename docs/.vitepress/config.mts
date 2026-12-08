@@ -74,12 +74,12 @@ export default defineConfig({
         {
           text: 'Guide',
           items: [
-            { text: 'Getting started', link: '/guide/getting-started' },
-            { text: 'Options and callbacks', link: '/guide/options' },
-            { text: 'Custom content', link: '/guide/custom-content' },
+            { text: 'Installation', link: '/guide/getting-started' },
+            { text: 'Options, handlers, modifying options', link: '/guide/options' },
+            { text: 'Content injection', link: '/guide/custom-content' },
             { text: 'Calendar API', link: '/guide/api' },
-            { text: 'Custom toolbar (controller)', link: '/guide/controller' },
-            { text: 'Premium plugins', link: '/guide/premium' },
+            { text: 'Custom toolbar markup', link: '/guide/controller' },
+            { text: 'FullCalendar Premium', link: '/guide/premium' },
             { text: 'TypeScript', link: '/guide/typescript' },
             { text: 'Performance', link: '/guide/performance' },
             { text: 'Differences from upstream', link: '/guide/differences' },

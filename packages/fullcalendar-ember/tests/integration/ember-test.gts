@@ -5,7 +5,8 @@ month view with a few hundred custom-rendered events.
 */
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { clearRender, render, settled } from '@ember/test-helpers';
+import { clearRender, click, render, settled } from '@ember/test-helpers';
+import { on } from '@ember/modifier';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
@@ -13,6 +14,7 @@ import type Owner from '@ember/owner';
 import type { TOC } from '@ember/component/template-only';
 import { TrackedArray, TrackedObject } from 'tracked-built-ins';
 import FullCalendar, {
+  useCalendarController,
   type CalendarOptions,
   type EventDisplayInfo,
   type FullCalendarRef,
@@ -263,6 +265,41 @@ module('ember: option diffing', function (hooks) {
     state.eventColor = 'blue';
     await settled();
     assert.strictEqual(datesSetCnt, 1, 'dates were not reset');
+  });
+});
+
+module('ember: useCalendarController', function (hooks) {
+  setupRenderingTest(hooks);
+
+  test('a custom toolbar reads tracked view and button state, and drives the calendar', async function (assert) {
+    const controller = useCalendarController();
+    const buttons = controller.getButtonState();
+    const today = () => controller.today();
+    const next = () => controller.next();
+    const options: CalendarOptions = {
+      ...OPTIONS,
+      controller,
+      headerToolbar: false,
+    };
+    await render(
+      <template>
+        <div class="toolbar">
+          <button
+            type="button"
+            class="today"
+            {{on "click" today}}
+          >{{buttons.today.text}}</button>
+          <button type="button" class="next" {{on "click" next}}>next</button>
+          <div class="toolbar-title">{{controller.view.title}}</div>
+        </div>
+        <FullCalendar @options={{options}} />
+      </template>,
+    );
+    assert.dom('.toolbar-title').hasText('May 2019');
+    assert.dom('.today').hasText('Today');
+
+    await click('.next');
+    assert.dom('.toolbar-title').hasText('June 2019');
   });
 });
 

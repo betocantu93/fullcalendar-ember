@@ -52,7 +52,8 @@
     "lint:types": "ember-tsc --noEmit",
     "prepack": "pnpm build",
     "start": "node scripts/generate.mjs && rollup --config --watch",
-    "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0"
+    "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0",
+    "lint:treeshake": "node scripts/check-treeshake.mjs"
   },
   "dependencies": {
     "@embroider/addon-shim": "^1.11.0",

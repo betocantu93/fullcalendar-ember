@@ -4,7 +4,12 @@
 // collections (tracked-built-ins) can't resolve under Embroider, so 5.x is not tested.
 const scenario = (name, version, extra = {}) => ({
   name,
-  npm: { devDependencies: { 'ember-source': `npm:ember-source@${version}`, ...extra } },
+  npm: {
+    devDependencies: {
+      'ember-source': `npm:ember-source@${version}`,
+      ...extra,
+    },
+  },
 });
 
 export default {

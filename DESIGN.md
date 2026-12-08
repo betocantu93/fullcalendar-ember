@@ -148,7 +148,22 @@ Port of Angular's `ngDoCheck` (snapshot per option, report added/changed/removed
 ## 5. Parity
 
 Counted by `scripts/parity.mjs` against `tests/UPSTREAM.json` (CI fails if a ported test or example
-disappears). Tables are in `PARITY.md` (generated).
+disappears, or PARITY.md is stale). Full tables in `PARITY.md` (generated).
+
+| Upstream | Ember | Status |
+|---|---|---|
+| `react/tests/index.tsx` (27 cases) | `tests/integration/react-index-test.gts` | 26 ported, 1 n/a (Strict Mode replay) |
+| `react/tests/lifecycle.tsx` (8 specs x 2 modes) | `react-lifecycle-test.gts` | 2 ported ("normally"), 14 n/a (Strict Mode, Activity, Suspense) |
+| `vue3/tests/render.test.ts` (26) | `vue3-render-test.gts` | 26 ported |
+| `angular/.../full-calendar.component.spec.ts` (21) | `angular-test.gts` | 21 ported |
+| `angular-scheduler/...spec.ts` (3), `react-scheduler/tests/index.tsx` (3) | `scheduler-test.gts` | 6 ported |
+| `vanilla/examples/*.html` (18), `vanilla-scheduler/examples/*.html` (22) | `examples/ember/app/examples/*.gjs` | 40 ported (35 by `scripts/port-examples.mjs`, 5 by hand) |
+| `examples/vue3`, `examples/vue3-scheduler` demo apps | `demo-app.gts`, `demo-app-scheduler.gts` | ported |
+| fullcalendar.io/demos (8 demos, theme/palette/dark picker) | `demos-*.gts`, `lib/fcio/` | ported; event data from a seeded generator with the site's resources and title pools (the site's generator is not published as source) |
+| (none) | `time-zones`, `theming`, `custom-rendering` | Ember additions |
+
+Ember-only tests (`ember-test.gts`): component options, teardown and leaks, `@ref`, arg precedence,
+`@deepChangeDetection`, `useCalendarController`, performance.
 
 ## 6. Risks
 
@@ -161,9 +176,11 @@ disappears). Tables are in `PARITY.md` (generated).
 
 ## 7. Milestones
 
-- M0 scaffold, component, named blocks (done)
-- M1 port adapter tests (react, vue3, angular, angular-scheduler, react-scheduler)
-- M2 examples app: every `vanilla/examples` and `vanilla-scheduler/examples` page, and the
-  `examples/vue3` and `examples/vue3-scheduler` demo apps
-- M3 docs (getting started, options, custom content, API access, premium/licensing, examples)
-- M4 CI, try matrix, publish workflow, docs deploy, performance numbers
+- M0 scaffold, component, named blocks: done
+- M1 port adapter tests (react, vue3, angular, angular-scheduler, react-scheduler): done, 81/96
+- M2 examples app: every upstream example page, both demo apps, the 8 fullcalendar.io demos: done
+- M3 docs (installation, options/handlers, content injection, calendar API, custom toolbar,
+  premium/licensing, TypeScript, performance, differences, 54 example pages): done
+- M4 CI (lint, types, publint, tree-shaking, parity, QUnit, try matrix 6.4/6.8/6.12/latest/beta,
+  Playwright on 3 browsers, docs build + smoke), publish workflow, Pages deploy: written; first CI run
+  pending the push

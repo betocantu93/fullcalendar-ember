@@ -1,1 +1,5 @@
-export { default, Draggable, ThirdPartyDraggable } from 'fullcalendar/interaction';
+export {
+  default,
+  Draggable,
+  ThirdPartyDraggable,
+} from 'fullcalendar/interaction';
