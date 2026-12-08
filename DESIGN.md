@@ -1,0 +1,167 @@
+# fullcalendar-ember: design
+
+Ember port of FullCalendar's framework adapters (`@fullcalendar/react`, `@fullcalendar/vue3`,
+`@fullcalendar/angular`, and their `-scheduler` counterparts) for FullCalendar 7.
+npm: `fullcalendar-ember`. Design date: 2026-12-08.
+
+Reference checkout: `fullcalendar/fullcalendar-workspace` (`standard/` is what is mirrored to
+`fullcalendar/fullcalendar`, `premium/` holds the scheduler), version 7.1.5 (npm `latest`).
+
+## 0. Verified facts this design rests on
+
+| Fact | Source |
+|---|---|
+| FullCalendar's current major is 7 (7.1.5, npm `latest`; 6.1.22 is `legacy`). In v7 the per-plugin packages (`@fullcalendar/daygrid`, ...) are gone: everything is subpaths of `fullcalendar` (`fullcalendar/daygrid`, `fullcalendar/themes/classic`, `fullcalendar/locales/es`, `fullcalendar/skeleton.css`). Premium plugins are subpaths of `fullcalendar-scheduler`. | `npm view`, tarballs |
+| v7 renders with Preact, synchronously (`flushSync`) on `render()` and `resetOptions()`. | `standard/packages/vanilla/src/Calendar.tsx` |
+| `@fullcalendar/react` 7 is not an adapter any more: its source is the Preact source compiled against React (`scripts/src-generate.sh`), so React content is plain JSX in the same tree. | repo |
+| `@fullcalendar/vue3` and `@fullcalendar/angular` are adapters over the vanilla `Calendar`: they pass `handleCustomRendering` and `customRenderingMetaMap`, collect the `CustomRendering`s in a `CustomRenderingStore`, and render each one into its `containerEl` (Vue: `<Teleport>`; Angular: a "transport container" moved into the element). | `vue3/src/FullCalendar.ts`, `angular/lib/src/full-calendar.component.ts` |
+| A content option's return value that is not vanilla content (string, `{html}`, `{domNodes}`, `true`, a Preact node) is "exotic" and handed over as `generatorMeta`. When the option is unset, `customRenderingMetaMap[optionName]` is the `generatorMeta`. | `preact/src/content-inject/ContentInjector.ts` |
+| There are 24 content options in v7 (standard + premium); names changed from v6 (`dayCellContent` → `dayCellTopContent`, `slotLabelContent` → `slotHeaderContent`, `nowIndicatorContent` → `nowIndicatorHeaderContent`/`nowIndicatorLineContent`, `resourceLabelContent` → `resourceCellContent`/`resourceDayHeaderContent`). | `preact/src/options.ts`, `preact-scheduler/src` |
+| `@fullcalendar/vue3-scheduler` and `@fullcalendar/angular-scheduler` only re-export `fullcalendar-scheduler/*` (plus an "all" component). | `premium/packages/*-scheduler/src` |
+| The scheduler's evaluation keys are `CC-Attribution-NonCommercial-NoDerivatives` and `AGPL-My-Frontend-And-Backend-Are-Open-Source`; upstream's own adapter tests use the first. | `preact-scheduler/src/common/license.tsx`, `angular-scheduler/src/full-calendar-scheduler.spec.ts` |
+| In ember-source 7.4.2, modifiers install/update in `env.commit()`, outside `runInTrackingTransaction`, and the renderer records the "last revision" after commit. So tracked state written during commit raises no backtracking assertion but also schedules no re-render. | `ember-source/dist/dev/packages/shared-chunks/render-*.js` (`inTransaction`, `TemplateIteratorImpl.sync`) |
+| No maintained Ember port exists: `ember-fullcalendar` (2021, FullCalendar 4/5), `@mariana-tek/ember-fullcalendar` (2020, FullCalendar 4, Ember 3.13). | npm, GitHub search |
+
+## 1. Is the port worth it?
+
+Yes. The Ember layer is not a pass-through: FullCalendar renders its own DOM and calls back for
+every content slot, so Ember has to (1) render Glimmer blocks and components into containers it
+does not own, with correct teardown, (2) diff options coming from tracked state and feed only the
+changes to `resetOptions`, (3) make in-place changes to tracked arrays/objects (events, resources)
+reach the calendar. This is the same work the Vue and Angular adapters do.
+
+## 2. Repo layout
+
+```
+fullcalendar-ember/
+├── packages/fullcalendar-ember/   # v2 addon (Vite/rollup, TypeScript, .gts, ember-tsc)
+│   ├── src/components/full-calendar.gts
+│   ├── src/-private/{content,options,obj}.ts
+│   ├── src/{daygrid,timegrid,list,multimonth,interaction,all,locales-all}.ts, themes/*, locales/* (generated)
+│   ├── scripts/generate.mjs      # locales modules + dist-css (copied stylesheets)
+│   └── tests/                    # QUnit: ported upstream adapter tests, by upstream file
+├── examples/ember/               # Vite + Embroider app: every ported example, one route each
+├── docs/                         # VitePress, live demos (the same example components)
+├── tests/playwright/             # docs smoke + examples smoke (every route renders, no errors)
+└── scripts/parity.mjs            # counts ported tests/examples against UPSTREAM.json, --check in CI
+```
+
+## 3. Public API
+
+### 3.1 `<FullCalendar>`
+
+```gts
+import FullCalendar from 'fullcalendar-ember';
+import dayGridPlugin from 'fullcalendar-ember/daygrid';
+import classicThemePlugin from 'fullcalendar-ember/themes/classic';
+import 'fullcalendar-ember/skeleton.css';
+import 'fullcalendar-ember/themes/classic/theme.css';
+import 'fullcalendar-ember/themes/classic/palette.css';
+
+<template>
+  <FullCalendar
+    class="my-calendar"
+    @options={{this.calendarOptions}}
+    @events={{this.events}}
+    @ref={{this.setCalendar}}
+  >
+    <:eventContent as |arg|>
+      <b>{{arg.timeText}}</b> <i>{{arg.event.title}}</i>
+    </:eventContent>
+  </FullCalendar>
+</template>
+```
+
+| Upstream | Ember | Notes |
+|---|---|---|
+| React: every option is a prop (`<FullCalendar initialView="..." />`) | every option is an arg (`@initialView="..."`) | args are enumerated with `Object.keys(this.args)` |
+| Vue: `:options="calendarOptions"`; Angular: `[options]` | `@options={{this.calendarOptions}}` | explicit args win over `@options` keys (Angular: inputs win) |
+| Angular: `[events]`, `[eventSources]`, `[resources]` inputs | `@events`, `@eventSources`, `@resources` (any arg) | |
+| Angular: `deepChangeDetection` (default false) | `@deepChangeDetection` (default **true**) | see 3.3 |
+| React `ref.current.getApi()`, Vue template ref `.getApi()`, Angular `@ViewChild` `.getApi()` | `@ref={{this.setCalendar}}` gets the component (with `getApi()`) after the calendar exists, `null` on teardown | Ember has no element/component refs |
+| Vue `attrs` on the root div, React `className` option | `...attributes` on the root `<div>` | the `class` option works too |
+| Vue slots `v-slot:eventContent="arg"`, Angular `<ng-template #eventContent let-arg>` | named blocks `<:eventContent as |arg|>` | all 24 content options |
+| React: function returning JSX; Vue: function returning a VNode | function returning a component, or a component directly; it gets `@arg` | `eventContent: EventChip` or `eventContent: (arg) => arg.event.allDay ? AllDay : Timed` |
+| Vue `useCalendarController()` / React hook | `useCalendarController()` | a `CalendarController` whose reads are tracked |
+| `@fullcalendar/vue3/all` (component with all plugins) | `fullcalendar-ember/all` exports `plugins` (array) | Glimmer can't forward arbitrary args and blocks through a wrapper |
+| `@fullcalendar/vue3-scheduler/resource-timeline` etc. | import `fullcalendar-scheduler/resource-timeline` directly | upstream's scheduler adapters are pure re-exports; keeps commercial code out of this MIT package |
+
+Subpaths mirror `@fullcalendar/vue3`: `/daygrid`, `/timegrid`, `/list`, `/multimonth`,
+`/interaction`, `/all`, `/locales-all`, `/locales/<code>`, `/themes/<name>`, `/skeleton.css`,
+`/themes/<name>/theme.css`, palettes. The root re-exports `fullcalendar/public-api` (types,
+`formatDate`, `sliceEvents`, `CalendarController`, ...). `CalendarOptions` is widened so content
+options also accept components.
+
+### 3.2 Content injection
+
+`customRenderingMetaMap` gets `{ block: name }` for every named block the caller passed (found with
+`(has-block "...")`, passed to the modifier in a `hash`). The template renders:
+
+```hbs
+{{#each this.customRenderings key="id" as |cr|}}
+  {{#in-element cr.containerEl insertBefore=null}}
+    {{#if (isBlockMeta cr.generatorMeta)}} {{yield cr.renderProps to=<name>}} (if/else chain)
+    {{else}} <cr.generatorMeta @arg={{cr.renderProps}} /> (when it is a component)
+  {{/in-element}}
+{{/each}}
+```
+
+- `key="id"` keeps one Glimmer block per container across re-renders: a container whose render
+  props change re-renders in place (React test "rerenders content-injection with latest render-func
+  closure" expects the same element).
+- Teardown: when Preact unmounts a container it reports `isActive: false`; the entry leaves the map
+  and Glimmer destroys the block (component destructors run). Destroying `<FullCalendar>` destroys
+  the calendar and every block. No timers or listeners are left behind (ported lifecycle tests).
+- Timing: Preact reports containers synchronously while rendering, which happens inside our
+  modifier (Glimmer's commit phase) or inside FullCalendar's own event handlers. State written during
+  commit does not schedule a re-render (section 0), so updates are coalesced into one microtask (a
+  test waiter makes `settled()` wait for it). The containers are filled before the browser paints.
+  Vue does the equivalent with a render counter and `nextTick`.
+- Components given directly as an option are wrapped in a cached `() => Component`, since
+  FullCalendar would call a class as a function. Same for `views.<name>.content/component`.
+
+### 3.3 Option diffing
+
+Port of Angular's `ngDoCheck` (snapshot per option, report added/changed/removed names to
+`resetOptions(options, changedNames)`) with Vue's reactivity:
+
+- The modifier's `modify` is autotracked: it re-runs when any arg, any key of `@options`, or (for
+  deep options) any value inside them changes. Unchanged options are never reset.
+- Deep options (`events`, `eventSources`, `resources`, `headerToolbar`, `footerToolbar`) are compared
+  with `deepEqual` against a `deepCopy` snapshot. Both read every nested value, so pushing to a
+  `trackedArray` or setting `event.title` on a tracked object re-runs the diff (Vue tests "reacts to
+  event adding/property changes"). Default is deep, like Vue; `@deepChangeDetection={{false}}`
+  compares by identity, like Angular's default. Deliberate difference: Angular defaults to shallow,
+  but Angular change detection re-checks on every tick; Ember only knows about what it read.
+
+## 4. Supported versions
+
+- Ember: `ember-source >= 5.12` (tested: 5.12 LTS, 6.8 LTS, 6.12 LTS, latest, beta via
+  `@embroider/try`). The addon's templates import `hash`; `eq` is a local function, so the 7.1
+  built-in keywords are not required.
+- FullCalendar: `fullcalendar ~7.1.5` (dependency; the protected API used here, `CustomRenderingStore`,
+  can change in a minor). `temporal-polyfill ^1.0.7` peer, as upstream. `fullcalendar-scheduler
+  ~7.1.5` optional peer.
+
+## 5. Parity
+
+Counted by `scripts/parity.mjs` against `tests/UPSTREAM.json` (CI fails if a ported test or example
+disappears). Tables are in `PARITY.md` (generated).
+
+## 6. Risks
+
+| Risk | Mitigation |
+|---|---|
+| `fullcalendar/protected-api` (`CustomRenderingStore`) changes in a minor | pin `~7.1`, tests cover every content path |
+| Content arrives one microtask after FullCalendar's render, so its first measurement sees empty containers | FullCalendar re-measures with ResizeObserver; ported "positioned correctly" tests check no overlap |
+| Chrome reports "ResizeObserver loop completed with undelivered notifications" in tests | ignored in the test page only (a browser notice, not an exception) |
+| Deep compare cost on large event arrays | only runs when something read changed; `@deepChangeDetection={{false}}` opts out; measured in docs/guide/performance |
+
+## 7. Milestones
+
+- M0 scaffold, component, named blocks (done)
+- M1 port adapter tests (react, vue3, angular, angular-scheduler, react-scheduler)
+- M2 examples app: every `vanilla/examples` and `vanilla-scheduler/examples` page, and the
+  `examples/vue3` and `examples/vue3-scheduler` demo apps
+- M3 docs (getting started, options, custom content, API access, premium/licensing, examples)
+- M4 CI, try matrix, publish workflow, docs deploy, performance numbers

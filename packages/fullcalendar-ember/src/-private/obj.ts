@@ -102,10 +102,18 @@ export function mapHash<V, R>(input: Record<string, V>, func: (value: V, key: st
 }
 
 /*
-Plain objects. Tracked objects qualify too: `trackedObject()` and tracked-built-ins' `TrackedObject`
-are proxies over an object that keeps the source's prototype.
+Plain data: plain objects, and objects whose class adds no members. The second case covers tracked
+objects: tracked-built-ins' `TrackedObject` reports `TrackedObject.prototype` (a class with nothing
+but a constructor), and `trackedObject()` keeps the source's prototype. Class instances with members
+(EventApi, Temporal values, ...) are not data to copy or walk into.
 */
 function isPlainish(value: object): boolean {
   const proto = Object.getPrototypeOf(value) as object | null;
-  return proto === null || proto === Object.prototype;
+  if (proto === null || proto === Object.prototype) {
+    return true;
+  }
+  return (
+    Object.getPrototypeOf(proto) === Object.prototype &&
+    Object.getOwnPropertyNames(proto).every((name) => name === 'constructor')
+  );
 }
