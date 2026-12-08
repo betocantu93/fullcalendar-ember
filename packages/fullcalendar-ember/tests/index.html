@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>fullcalendar-ember Tests</title>
+    <meta name="description" content="" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <div id="qunit"></div>
+    <div id="qunit-fixture">
+      <div id="ember-testing-container">
+        <div id="ember-testing"></div>
+      </div>
+    </div>
+
+    <script data-embroider-ignore>
+      // FullCalendar sizes itself with ResizeObserver. When a resize callback changes layout (as when
+      // custom content arrives in a container), Chrome reports "ResizeObserver loop completed with
+      // undelivered notifications" as a window error. It is a notice, not an exception: the remaining
+      // notifications are delivered next frame. Installed before testem and QUnit so it runs first.
+      window.addEventListener(
+        "error",
+        function (event) {
+          if (String(event.message).indexOf("ResizeObserver loop") === 0) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
+          }
+        },
+        { capture: true }
+      );
+    </script>
+    <script src="/testem.js" integrity="" data-embroider-ignore></script>
+    <script type="module">
+      import "ember-testing";
+    </script>
+
+    <script type="module">
+      import { start } from "./test-helper.js";
+      import.meta.glob("./**/*.{js,ts,gjs,gts}", { eager: true });
+      start();
+    </script>
+  </body>
+</html>

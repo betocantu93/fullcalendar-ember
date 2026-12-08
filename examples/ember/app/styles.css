@@ -1,0 +1,26 @@
+html,
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.generic-test-flow {
+  position: fixed;
+  inset: 0;
+  text-transform: none;
+}
+
+.ember-flow__example-backgrounds {
+  display: flex;
+  height: 100vh;
+}
+
+.ember-flow__example-backgrounds .ember-flow {
+  border-right: 1px solid #ddd;
+}
+
+.color-mode-flow {
+  position: fixed;
+  inset: 0;
+  text-transform: none;
+}

@@ -1,0 +1,30 @@
+{
+  "name": "fullcalendar-ember-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "FullCalendar for Ember: the official FullCalendar adapters (React, Vue, Angular) ported to Ember",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betocantu93/fullcalendar-ember.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter fullcalendar-ember build",
+    "dev": "concurrently \"pnpm --filter fullcalendar-ember start\" \"pnpm --filter ember-examples dev\" --names addon,examples --prefixColors auto",
+    "docs:dev": "pnpm --filter docs dev",
+    "docs:build": "pnpm --filter docs build",
+    "docs:preview": "pnpm --filter docs preview",
+    "lint": "pnpm --filter fullcalendar-ember lint && node scripts/parity.mjs --check",
+    "test": "pnpm --filter fullcalendar-ember test",
+    "test:e2e": "pnpm --filter playwright test",
+    "parity": "node scripts/parity.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">= 22.12"
+  }
+}
