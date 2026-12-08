@@ -892,11 +892,60 @@
       "upstream": "examples/vue3-scheduler/src/DemoApp.vue",
       "port": "examples/ember/app/examples/demo-app-scheduler.gts",
       "status": "ported"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#month",
+      "port": "examples/ember/app/examples/demos-month.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#week",
+      "port": "examples/ember/app/examples/demos-week.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#year-grid",
+      "port": "examples/ember/app/examples/demos-year-grid.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#year-stacked",
+      "port": "examples/ember/app/examples/demos-year-stacked.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#year-continuous",
+      "port": "examples/ember/app/examples/demos-year-continuous.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#list",
+      "port": "examples/ember/app/examples/demos-list.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#timeline",
+      "port": "examples/ember/app/examples/demos-timeline.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
+    },
+    {
+      "upstream": "https://fullcalendar.io/demos#resource-columns",
+      "port": "examples/ember/app/examples/demos-resource-columns.gts",
+      "status": "ported",
+      "note": "site demo: same views, options, toolbar per theme, theme/palette/dark picker; event data generated with the same title pools and resources (the site generator is not published as source)"
     }
   ],
   "emberAdditions": [
     "examples/ember/app/examples/time-zones.gts",
     "examples/ember/app/examples/theming.gts",
     "examples/ember/app/examples/custom-rendering.gts"
-  ]
+  ],
+  "siteDemosFetched": "2026-12-08"
 }

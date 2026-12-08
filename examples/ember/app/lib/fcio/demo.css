@@ -1,0 +1,56 @@
+.fcio-demo {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.fcio-demo__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fcio-demo__header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.fcio-demo__header p {
+  margin: 4px 0 0;
+  color: #666;
+}
+
+.fcio-demo__premium {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #fde68a;
+  color: #78350f;
+  vertical-align: middle;
+}
+
+.fcio-demo__controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.fcio-demo__controls select {
+  margin-left: 4px;
+}
+
+.fcio-demo[data-color-scheme='dark'] .fcio-demo__calendar {
+  background: #111;
+  color-scheme: dark;
+}
+
+.fcio-demo .calendar {
+  min-height: 600px;
+}

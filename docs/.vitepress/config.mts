@@ -64,6 +64,7 @@ export default defineConfig({
     sidebar: {
       '/examples/': [
         { text: 'Examples', items: [{ text: 'Overview', link: '/examples/' }] },
+        { text: 'fullcalendar.io demos', items: catalog.site },
         { text: 'Demo projects', items: catalog.demos },
         { text: 'Standard', collapsed: false, items: catalog.standard },
         { text: 'Premium (Scheduler)', collapsed: false, items: catalog.premium },

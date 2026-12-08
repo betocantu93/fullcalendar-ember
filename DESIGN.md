@@ -136,9 +136,11 @@ Port of Angular's `ngDoCheck` (snapshot per option, report added/changed/removed
 
 ## 4. Supported versions
 
-- Ember: `ember-source >= 5.12` (tested: 5.12 LTS, 6.8 LTS, 6.12 LTS, latest, beta via
+- Ember: `ember-source >= 6.4` (tested: 6.4 LTS, 6.8 LTS, 6.12 LTS, latest, beta via
   `@embroider/try`). The addon's templates import `hash`; `eq` is a local function, so the 7.1
-  built-in keywords are not required.
+  built-in keywords are not required. The addon code would run on 5.12, but before 6.x
+  `@glimmer/tracking` is a separate package that the tests' tracked collections can't resolve
+  under Embroider, so 5.x is untested and outside the peer range.
 - FullCalendar: `fullcalendar ~7.1.5` (dependency; the protected API used here, `CustomRenderingStore`,
   can change in a minor). `temporal-polyfill ^1.0.7` peer, as upstream. `fullcalendar-scheduler
   ~7.1.5` optional peer.

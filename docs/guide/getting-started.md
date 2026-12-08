@@ -13,7 +13,7 @@ pnpm add fullcalendar-ember temporal-polyfill
 `fullcalendar` comes along as a dependency. `temporal-polyfill` is a peer dependency of FullCalendar 7
 (dates and time zones go through Temporal), so install it yourself, as with the other adapters.
 
-Requirements: `ember-source` 5.12 or newer, an Embroider (Vite) or classic app (the addon is a v2
+Requirements: `ember-source` 6.4 or newer, an Embroider (Vite) or classic app (the addon is a v2
 addon).
 
 ## A calendar
