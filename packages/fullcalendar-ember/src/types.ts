@@ -68,6 +68,13 @@ export type FullCalendarArgs = CalendarOptions & {
    * them by identity only, like `@fullcalendar/angular` without `deepChangeDetection`.
    */
   deepChangeDetection?: boolean;
+  /**
+   * How components given as content options are rendered. `"in-element"` (default): from this
+   * component's template, like named blocks. `"render-component"`: with Ember's `renderComponent`,
+   * directly into each container (ember-source 6.8+). Named blocks always use `in-element`. Read
+   * once, when the component is created.
+   */
+  contentRenderer?: 'in-element' | 'render-component';
   /** Called with the component once the calendar exists, and with `null` when it is destroyed. */
   ref?: (calendar: FullCalendarRef | null) => void;
 };

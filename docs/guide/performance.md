@@ -15,6 +15,23 @@ was developed on): a month view with **300 events**, each rendered by a named bl
 
 The test fails if the first two exceed 3 s and 1 s, which only an accidental quadratic path would do.
 
+## `in-element` vs `renderComponent`
+
+`tests/integration/render-content-test.gts` renders the same 300-event month with each content
+strategy, five rounds in rotating order, and reports medians (two runs, headless Chromium, ms):
+
+| Strategy | Initial render | Update all 300 | Teardown |
+|---|---|---|---|
+| `<FullCalendar>`, component option, `in-element` (default) | 70-73 | 8-9 | 27-30 |
+| `<FullCalendar>`, named block, `in-element` | 58-77 | 8-10 | 28-37 |
+| `<FullCalendar>`, component option, `@contentRenderer="render-component"` | 57-59 | 7-9 | 18-24 |
+| `createContentRenderer` in a hand-written modifier (no `<FullCalendar>`) | 39-46 | 8-9 | 21-24 |
+
+`renderComponent` is a little faster to render and tear down, and fills each container
+synchronously, so FullCalendar measures the real content on its first pass. The hand-written
+modifier is fastest because it skips `<FullCalendar>`'s option diffing (and with it, tracked data
+updating in place). Updates cost the same everywhere: one tracked change, 300 small re-renders.
+
 How it stays cheap:
 
 - FullCalendar re-renders only what changed (its Preact tree memoizes), and reports only the content

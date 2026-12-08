@@ -15,3 +15,9 @@ export type {
   FullCalendarBlocks,
   FullCalendarRef,
 } from './types.ts';
+export {
+  createContentRenderer,
+  canRenderComponent,
+  type ContentRenderer,
+  type ContentComponents,
+} from './render-content.ts';

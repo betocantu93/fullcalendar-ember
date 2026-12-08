@@ -66,6 +66,62 @@ eventContent: (arg) => (arg.event.allDay ? AllDayChip : TimedChip),
 Components also work inside `views` (a custom view's `content` or `component`) and in
 `resourceColumns` (`headerContent`, `cellContent`).
 
+## Rendering from JavaScript (`renderComponent`)
+
+Named blocks only exist in templates, so `<FullCalendar>` renders them with `in-element`. Components
+can also be rendered from JavaScript, with Ember's public
+[`renderComponent`](https://github.com/emberjs/rfcs/blob/main/text/1099-renderComponent.md)
+(`@ember/renderer`, ember-source 6.8+). Two ways to use it:
+
+**In `<FullCalendar>`**: `@contentRenderer="render-component"` renders component-valued content
+options straight into each container; named blocks keep using `in-element`.
+
+```gts
+<FullCalendar @options={{this.options}} @eventContent={{EventCard}} @contentRenderer="render-component" />
+```
+
+**Without `<FullCalendar>`**: `createContentRenderer` gives a calendar you build yourself the same
+content injection:
+
+```gts
+import Component from '@glimmer/component';
+import { modifier } from 'ember-modifier';
+import { getOwner } from '@ember/owner';
+import { Calendar } from 'fullcalendar';
+import { createContentRenderer } from 'fullcalendar-ember';
+import EventCard from './event-card';
+
+export default class MyCalendar extends Component {
+  calendar = modifier((element, [options]) => {
+    const content = createContentRenderer(getOwner(this), { eventContent: EventCard });
+    const calendar = new Calendar(element, { ...options, ...content.options });
+    calendar.render();
+    return () => {
+      calendar.destroy();
+      content.destroy();
+    };
+  });
+
+  <template><div {{this.calendar @options}}></div></template>
+}
+```
+
+Each component gets FullCalendar's render props as `@arg`, which updates in place when the calendar
+re-renders the container; the component is destroyed when the container goes away. Content option
+functions that return a component work too.
+
+Differences from the default (`in-element`):
+
+| | `in-element` (default) | `renderComponent` |
+|---|---|---|
+| Named blocks | yes | no (blocks stay on `in-element`) |
+| Components as options | yes | yes |
+| A calendar you create yourself | no | yes (`createContentRenderer`) |
+| Content in the container when FullCalendar first measures it | no, one microtask later | yes, when the calendar is created outside Ember's render (as `<FullCalendar>` does); inside a modifier install, with Ember's next render |
+| Ember | 6.4+ | 6.8+ (falls back to `in-element` with a warning before) |
+
+Timings for both are on the [performance page](./performance).
+
 ## Vanilla content
 
 Everything FullCalendar's plain JavaScript API accepts still works: a string, `{ html: '...' }`,

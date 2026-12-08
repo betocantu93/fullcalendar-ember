@@ -11,6 +11,11 @@ import {
   type CustomRendering,
 } from 'fullcalendar/protected-api';
 import { OPTION_IS_DEEP } from '../-private/options.ts';
+import {
+  canRenderComponent,
+  createContentRenderer,
+  type ContentRenderer,
+} from '../render-content.ts';
 import { deepCopy, deepEqual } from '../-private/obj.ts';
 import {
   blockMeta,
@@ -40,11 +45,24 @@ interface PendingUpdate {
 }
 
 /** Args of `<FullCalendar>` that are not calendar options. */
-const OWN_ARGS = new Set(['options', 'deepChangeDetection', 'ref']);
+const OWN_ARGS = new Set([
+  'options',
+  'deepChangeDetection',
+  'ref',
+  'contentRenderer',
+]);
 
 const eq = (a: unknown, b: unknown) => a === b;
 
 const waiter = buildWaiter('fullcalendar-ember:custom-rendering');
+
+let warned = false;
+function warnOnce(message: string) {
+  if (!warned) {
+    warned = true;
+    console.warn(`fullcalendar-ember: ${message}`);
+  }
+}
 
 /**
  * The calendar's root element and its lifecycle. A thin bridge: the component does the work.
@@ -80,6 +98,7 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
   private customRenderingMap = new Map<string, CustomRendering<unknown>>();
   private rerenderToken: unknown = null;
   private pendingUpdate: PendingUpdate | null = null;
+  private contentRenderer: ContentRenderer | undefined;
   private handleCustomRendering: (
     customRendering: CustomRendering<unknown>,
   ) => void;
@@ -95,8 +114,29 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
       this.customRenderingMap = customRenderingMap; // the same Map, mutated: renderId invalidates
       this.scheduleRerender();
     });
-    this.handleCustomRendering =
-      customRenderingStore.handle.bind(customRenderingStore);
+    const storeHandle = customRenderingStore.handle.bind(customRenderingStore);
+
+    // `@contentRenderer="render-component"`: components given as content options render with
+    // Ember's renderComponent, straight into each container (see render-content.ts). Named blocks
+    // only exist in this template, so they always go through the store and `in-element`.
+    if (args.contentRenderer === 'render-component' && !canRenderComponent()) {
+      warnOnce(
+        '@contentRenderer="render-component" needs renderComponent from @ember/renderer (ember-source 6.8+): falling back to "in-element".',
+      );
+    }
+    if (args.contentRenderer === 'render-component' && canRenderComponent()) {
+      const contentRenderer = (this.contentRenderer =
+        createContentRenderer(owner));
+      this.handleCustomRendering = (customRendering) => {
+        if (isBlockMeta(customRendering.generatorMeta)) {
+          storeHandle(customRendering);
+        } else {
+          contentRenderer.handle(customRendering);
+        }
+      };
+    } else {
+      this.handleCustomRendering = storeHandle;
+    }
 
     registerDestructor(this, () => {
       this.pendingUpdate = null;
@@ -106,6 +146,7 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
         calendar.destroy();
         this.args.ref?.(null);
       }
+      this.contentRenderer?.destroy();
     });
   }
 

@@ -120,6 +120,22 @@ options also accept components.
 - Components given directly as an option are wrapped in a cached `() => Component`, since
   FullCalendar would call a class as a function. Same for `views.<name>.content/component`.
 
+### 3.2.1 Rendering from JavaScript (`renderComponent`)
+
+`src/render-content.ts`: `createContentRenderer(owner, components)` returns FullCalendar options
+(`handleCustomRendering`, `customRenderingMetaMap`) that render each container with
+`renderComponent(component, { into: containerEl, owner, args })` from `@ember/renderer` (public
+since ember-source 6.8, RFC 1099). `@arg` is an own getter over a `@tracked` field (renderComponent
+builds args from `Object.keys`), so a re-rendered container updates in place; `isActive: false`
+destroys it. Used standalone (a calendar you create yourself) and by `<FullCalendar
+@contentRenderer="render-component">` for component-valued options; blocks always use `in-element`.
+
+Findings: `renderComponent` keeps one renderer per owner, separate from the app's; outside Ember's
+render it fills the container synchronously (FullCalendar measures real content), during a modifier
+install it waits for the next render. Measured against `in-element` at 300 events (see
+docs/guide/performance): about 15-20% faster initial render and teardown, equal updates. Not the
+default because it needs 6.8 and can't render blocks; revisit when the Ember floor reaches 6.8.
+
 ### 3.3 Option diffing
 
 Port of Angular's `ngDoCheck` (snapshot per option, report added/changed/removed names to

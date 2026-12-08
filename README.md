@@ -5,7 +5,8 @@ official React, Vue and Angular adapters.
 
 - **Every option is an arg** (or pass them in `@options`), diffed like the Angular adapter: only
   changed options reach `resetOptions`, and tracked arrays/objects update the calendar in place.
-- **Content injection with named blocks or components** for all 24 content options (`eventContent`,
+- **Content injection with named blocks or components** (rendered with `in-element`, or with Ember's
+  `renderComponent`) for all 24 content options (`eventContent`,
   `dayHeaderContent`, `slotHeaderContent`, `resourceCellContent`, ...), rendered with `in-element`
   into FullCalendar's own containers, with full teardown.
 - **`@ref` → `getApi()`**, `useCalendarController()` for custom toolbars, typed signatures (Glint).
@@ -51,14 +52,24 @@ const calendar = modifier((element, [options]) => {
 <template><div {{calendar @options}}></div></template>
 ```
 
-Reach for `fullcalendar-ember` when you need one of these, which are where the work is:
+If you want Ember components in that hand-made calendar, `createContentRenderer` from this package
+plugs Ember's `renderComponent` into it (ember-source 6.8+, see
+[Content injection](https://betocantu93.github.io/fullcalendar-ember/guide/custom-content)):
 
-- **Ember content inside the calendar.** Out of the box, `eventContent`, `dayCellTopContent`,
-  `resourceCellContent` and the other content options take strings, HTML or DOM nodes. Rendering
-  Glimmer components or named blocks there (with services, modifiers and tracked state) goes
-  through FullCalendar's custom-rendering protocol: render into containers its Preact tree owns,
-  keep one block per container, and destroy it when FullCalendar removes the container. This is
-  what the official Vue and Angular adapters do, and most of this package.
+```gts
+const content = createContentRenderer(getOwner(this), { eventContent: EventCard });
+const instance = new Calendar(element, { ...options, ...content.options });
+```
+
+Reach for the `<FullCalendar>` component when you need one of these, which are where the work is:
+
+- **Ember content inside the calendar, as named blocks.** Out of the box, `eventContent`,
+  `dayCellTopContent`, `resourceCellContent` and the other content options take strings, HTML or
+  DOM nodes. Rendering named blocks or components there (with services, modifiers and tracked
+  state) means filling the empty boxes FullCalendar draws for each event, day or resource with
+  Ember content, and destroying that content when FullCalendar removes a box (an event scrolls out
+  of view, you change month). This is what the official Vue and Angular adapters do, and most of
+  this package.
 - **Tracked data that updates in place.** `this.events.push(...)` or `event.title = '...'` on
   tracked objects only reaches the calendar if something reads the data deeply and diffs it. This
   package resets only the options that changed. The modifier above re-creates the whole calendar,
