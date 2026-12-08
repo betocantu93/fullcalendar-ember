@@ -12,7 +12,6 @@ import {
 } from 'fullcalendar/protected-api';
 import { OPTION_IS_DEEP } from '../-private/options.ts';
 import {
-  canRenderComponent,
   createContentRenderer,
   type ContentRenderer,
 } from '../render-content.ts';
@@ -55,14 +54,6 @@ const OWN_ARGS = new Set([
 const eq = (a: unknown, b: unknown) => a === b;
 
 const waiter = buildWaiter('fullcalendar-ember:custom-rendering');
-
-let warned = false;
-function warnOnce(message: string) {
-  if (!warned) {
-    warned = true;
-    console.warn(`fullcalendar-ember: ${message}`);
-  }
-}
 
 /**
  * The calendar's root element and its lifecycle. A thin bridge: the component does the work.
@@ -116,15 +107,11 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
     });
     const storeHandle = customRenderingStore.handle.bind(customRenderingStore);
 
-    // `@contentRenderer="render-component"`: components given as content options render with
-    // Ember's renderComponent, straight into each container (see render-content.ts). Named blocks
-    // only exist in this template, so they always go through the store and `in-element`.
-    if (args.contentRenderer === 'render-component' && !canRenderComponent()) {
-      warnOnce(
-        '@contentRenderer="render-component" needs renderComponent from @ember/renderer (ember-source 6.8+): falling back to "in-element".',
-      );
-    }
-    if (args.contentRenderer === 'render-component' && canRenderComponent()) {
+    // Two ways content arrives (DESIGN.md 3.2): named blocks render from this component's template
+    // with `in-element` (blocks only exist in templates); components given as content options
+    // render with Ember's renderComponent, straight into each container, unless
+    // `@contentRenderer="in-element"` routes them through the template too.
+    if (args.contentRenderer !== 'in-element') {
       const contentRenderer = (this.contentRenderer =
         createContentRenderer(owner));
       this.handleCustomRendering = (customRendering) => {

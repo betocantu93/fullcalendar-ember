@@ -1,39 +1,24 @@
 /*
-JS-only content injection: render Glimmer components into FullCalendar's content containers with
-Ember's public `renderComponent` (`@ember/renderer`, RFC 1099, ember-source 6.8+). Two uses:
+Component content injection: render Glimmer components into FullCalendar's content containers with
+Ember's public `renderComponent` (`@ember/renderer`, RFC 1099; reliable from ember-source 6.12.1,
+the package's floor). Two uses:
 
+- inside `<FullCalendar>`, for content options given as components (the default; named blocks
+  render with `in-element` from the component's template, since blocks only exist in templates);
 - standalone, for a calendar you create yourself (`new Calendar(el, { ...content.options })` in your
-  own modifier): `createContentRenderer(owner, { eventContent: EventCard })`;
-- inside `<FullCalendar @contentRenderer="render-component">`, for content options given as
-  components (named blocks always render with `in-element`; they only exist in templates).
+  own modifier): `createContentRenderer(owner, { eventContent: EventCard })`.
 
 How it works: FullCalendar draws an empty container per content slot and reports it to
 `handleCustomRendering` as `{ id, isActive, containerEl, generatorMeta, renderProps }`. A new id gets
 `renderComponent(component, { into: containerEl, owner, args })`; the same id with new render props
 updates a tracked `@arg`; `isActive: false` destroys it.
 */
-import * as renderer from '@ember/renderer';
+import { renderComponent } from '@ember/renderer';
 import { tracked } from '@glimmer/tracking';
 import type Owner from '@ember/owner';
 import type { CustomRendering } from 'fullcalendar/protected-api';
 import { isComponent } from './-private/content.ts';
 import type { ContentComponent, ContentOptionName } from './types.ts';
-
-type RenderComponent = (
-  component: object,
-  options: { into: Element; owner?: object; args?: object },
-) => { destroy(): void };
-
-/** `renderComponent`, or undefined before ember-source 6.8. */
-function getRenderComponent(): RenderComponent | undefined {
-  return (renderer as unknown as { renderComponent?: RenderComponent })
-    .renderComponent;
-}
-
-/** Whether this Ember version has the public `renderComponent` (6.8+). */
-export function canRenderComponent(): boolean {
-  return typeof getRenderComponent() === 'function';
-}
 
 /** The reactive args of one rendered container: `@arg` updates in place. */
 class ContentArgs {
@@ -89,13 +74,6 @@ export function createContentRenderer(
   owner: Owner | object,
   components: ContentComponents = {},
 ): ContentRenderer {
-  const renderComponent = getRenderComponent();
-  if (!renderComponent) {
-    throw new Error(
-      'fullcalendar-ember: createContentRenderer needs renderComponent from @ember/renderer (ember-source 6.8 or newer). Use <FullCalendar> with named blocks or components instead.',
-    );
-  }
-
   const live = new Map<string, Rendered>();
 
   const customRenderingMetaMap: Record<string, unknown> = {};
@@ -117,7 +95,7 @@ export function createContentRenderer(
         return args.arg;
       },
     };
-    const result = renderComponent!(component, {
+    const result = renderComponent(component, {
       into: customRendering.containerEl,
       owner,
       args: argsRecord,

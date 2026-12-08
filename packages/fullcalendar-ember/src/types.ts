@@ -69,10 +69,10 @@ export type FullCalendarArgs = CalendarOptions & {
    */
   deepChangeDetection?: boolean;
   /**
-   * How components given as content options are rendered. `"in-element"` (default): from this
-   * component's template, like named blocks. `"render-component"`: with Ember's `renderComponent`,
-   * directly into each container (ember-source 6.8+). Named blocks always use `in-element`. Read
-   * once, when the component is created.
+   * How components given as content options are rendered. `"render-component"` (default): with
+   * Ember's `renderComponent`, straight into each container, so FullCalendar measures the real
+   * content on its first pass. `"in-element"`: from this component's template, like named blocks.
+   * Named blocks always use `in-element`. Read once, when the component is created.
    */
   contentRenderer?: 'in-element' | 'render-component';
   /** Called with the component once the calendar exists, and with `null` when it is destroyed. */

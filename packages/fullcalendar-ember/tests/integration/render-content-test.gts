@@ -1,9 +1,9 @@
 /*
 JS-only content injection with Ember's renderComponent (render-content.ts): the standalone
 `createContentRenderer` for calendars you create yourself, and `<FullCalendar
-@contentRenderer="render-component">`. Needs ember-source 6.8+; skipped before.
+@contentRenderer>` (render-component by default, in-element on request), in both modes.
 */
-import { module, test, skip } from 'qunit';
+import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { clearRender, render, settled } from '@ember/test-helpers';
 import Component from '@glimmer/component';
@@ -16,7 +16,6 @@ import { modifier } from 'ember-modifier';
 import { Calendar } from 'fullcalendar';
 import { TrackedArray, TrackedObject } from 'tracked-built-ins';
 import FullCalendar, {
-  canRenderComponent,
   createContentRenderer,
   type CalendarOptions,
   type ContentRenderer,
@@ -28,7 +27,7 @@ import dayGridPlugin from 'fullcalendar-ember/daygrid';
 import listPlugin from 'fullcalendar-ember/list';
 import { createRef } from '../helpers/index.ts';
 
-const t = canRenderComponent() ? test : skip;
+const t = test;
 
 const INITIAL_DATE = '2019-05-15';
 const OPTIONS: CalendarOptions = {
@@ -120,11 +119,9 @@ module('render-content: createContentRenderer (standalone)', function (hooks) {
           <div {{calendar options}}></div>
         </template>,
       );
-      assert.strictEqual(
-        chipsRightAfterRender,
-        0,
-        'renderComponent defers while Ember is rendering',
-      );
+      // whether renderComponent fills during a modifier install varies by Ember version (7.x defers
+      // to the next render); either way it is there by settled()
+      assert.true(chipsRightAfterRender === 0 || chipsRightAfterRender === 2);
       assert.dom('.chip').exists({ count: 2 }, 'and renders before settled()');
     },
   );
@@ -265,158 +262,170 @@ module('render-content: createContentRenderer (standalone)', function (hooks) {
   );
 });
 
-module(
-  'render-content: <FullCalendar @contentRenderer="render-component">',
-  function (hooks) {
-    setupRenderingTest(hooks);
+// both modes for component-valued options: the default (renderComponent) and in-element
+const MODES = [
+  { label: 'default (render-component)', value: undefined },
+  { label: 'in-element', value: 'in-element' as const },
+];
 
-    hooks.beforeEach(() => {
-      live = 0;
-      created = 0;
-    });
+for (const mode of MODES) {
+  module(
+    `render-content: <FullCalendar> component content, ${mode.label}`,
+    function (hooks) {
+      setupRenderingTest(hooks);
 
-    t(
-      'component options render through renderComponent, named blocks still work',
-      async function (assert) {
-        const events = [{ title: 'event0', start: INITIAL_DATE }];
-        await render(
-          <template>
-            <FullCalendar
-              @options={{OPTIONS}}
-              @events={{events}}
-              @eventContent={{Chip}}
-              @contentRenderer="render-component"
-            >
-              <:dayHeaderContent as |arg|><span
-                  class="block-header"
-                >{{arg.text}}</span></:dayHeaderContent>
-            </FullCalendar>
-          </template>,
-        );
-        assert.dom('.my-event .chip').hasText('event0');
-        assert.dom('.block-header').exists({ count: 7 });
-      },
-    );
+      hooks.beforeEach(() => {
+        live = 0;
+        created = 0;
+      });
 
-    t(
-      'content is in the containers when the calendar is created (synchronous)',
-      async function (assert) {
-        let chipsAtCreate = -1;
-        const setRef = (ref: FullCalendarRef | null) => {
-          if (ref)
-            chipsAtCreate = ref.getApi().el.querySelectorAll('.chip').length;
-        };
-        const events = [
-          { title: 'a', start: INITIAL_DATE },
-          { title: 'b', start: '2019-05-16' },
-        ];
-        await render(
-          <template>
-            <FullCalendar
-              @options={{OPTIONS}}
-              @events={{events}}
-              @eventContent={{Chip}}
-              @contentRenderer="render-component"
-              @ref={{setRef}}
-            />
-          </template>,
-        );
-        assert.strictEqual(
-          chipsAtCreate,
-          2,
-          '@ref runs right after calendar.render(): content already there',
-        );
-      },
-    );
-
-    t(
-      'tracked events update in place and removed events destroy their components',
-      async function (assert) {
-        const events = new TrackedArray([
-          new TrackedObject({ id: '1', title: 'one', start: INITIAL_DATE }),
-          new TrackedObject({ id: '2', title: 'two', start: '2019-05-20' }),
-        ]);
-        await render(
-          <template>
-            <FullCalendar
-              @options={{OPTIONS}}
-              @events={{events}}
-              @eventContent={{Chip}}
-              @contentRenderer="render-component"
-            />
-          </template>,
-        );
-        assert.strictEqual(live, 2);
-
-        events[0]!.title = 'renamed';
-        await settled();
-        assert.dom('.chip').hasText('renamed');
-
-        events.splice(1, 1);
-        await settled();
-        assert.strictEqual(live, 1);
-
-        await clearRender();
-        assert.strictEqual(live, 0);
-      },
-    );
-
-    t(
-      'custom view content and noEventsContent as components',
-      async function (assert) {
-        const CustomView: TOC<{ Args: { arg: ViewContentInfo } }> = <template>
-          <div class="custom-view-content">{{@arg.view.type}}</div>
-        </template>;
-        const Empty = <template>
-          <div class="empty-message">no events</div>
-        </template>;
-        const views = { customView: { content: CustomView } };
-        const ref = createRef<FullCalendarRef>();
-        await render(
-          <template>
-            <FullCalendar
-              @initialView="customView"
-              @views={{views}}
-              @plugins={{OPTIONS.plugins}}
-              @noEventsContent={{Empty}}
-              @contentRenderer="render-component"
-              @ref={{ref.set}}
-            />
-          </template>,
-        );
-        assert.dom('.custom-view-content').hasText('customView');
-
-        ref.current!.getApi().changeView('listDay');
-        await settled();
-        assert.dom('.empty-message').exists({ count: 1 });
-      },
-    );
-
-    t('reacts to tracked state the component reads', async function (assert) {
-      class State {
-        @tracked suffix = '';
-      }
-      const state = new State();
-      const Suffixed: TOC<{ Args: { arg: EventDisplayInfo } }> = <template>
-        <span class="suffixed">{{@arg.event.title}}{{state.suffix}}</span>
-      </template>;
-      const events = [{ title: 'a', start: INITIAL_DATE }];
-      await render(
-        <template>
-          <FullCalendar
-            @options={{OPTIONS}}
-            @events={{events}}
-            @eventContent={{Suffixed}}
-            @contentRenderer="render-component"
-          />
-        </template>,
+      t(
+        'component options render, named blocks still work',
+        async function (assert) {
+          const events = [{ title: 'event0', start: INITIAL_DATE }];
+          await render(
+            <template>
+              <FullCalendar
+                @options={{OPTIONS}}
+                @events={{events}}
+                @eventContent={{Chip}}
+                @contentRenderer={{mode.value}}
+              >
+                <:dayHeaderContent as |arg|><span
+                    class="block-header"
+                  >{{arg.text}}</span></:dayHeaderContent>
+              </FullCalendar>
+            </template>,
+          );
+          assert.dom('.my-event .chip').hasText('event0');
+          assert.dom('.block-header').exists({ count: 7 });
+        },
       );
-      state.suffix = '!';
-      await settled();
-      assert.dom('.suffixed').hasText('a!');
-    });
-  },
-);
+
+      t(
+        'when the calendar is created, content is there (render-component) or follows a microtask later (in-element)',
+        async function (assert) {
+          let chipsAtCreate = -1;
+          const setRef = (ref: FullCalendarRef | null) => {
+            if (ref)
+              chipsAtCreate = ref.getApi().el.querySelectorAll('.chip').length;
+          };
+          const events = [
+            { title: 'a', start: INITIAL_DATE },
+            { title: 'b', start: '2019-05-16' },
+          ];
+          await render(
+            <template>
+              <FullCalendar
+                @options={{OPTIONS}}
+                @events={{events}}
+                @eventContent={{Chip}}
+                @contentRenderer={{mode.value}}
+                @ref={{setRef}}
+              />
+            </template>,
+          );
+          // @ref runs right after calendar.render()
+          assert.strictEqual(
+            chipsAtCreate,
+            mode.value === 'in-element' ? 0 : 2,
+            mode.value === 'in-element'
+              ? 'filled by the next render'
+              : 'filled synchronously',
+          );
+          assert.dom('.chip').exists({ count: 2 });
+        },
+      );
+
+      t(
+        'tracked events update in place and removed events destroy their components',
+        async function (assert) {
+          const events = new TrackedArray([
+            new TrackedObject({ id: '1', title: 'one', start: INITIAL_DATE }),
+            new TrackedObject({ id: '2', title: 'two', start: '2019-05-20' }),
+          ]);
+          await render(
+            <template>
+              <FullCalendar
+                @options={{OPTIONS}}
+                @events={{events}}
+                @eventContent={{Chip}}
+                @contentRenderer={{mode.value}}
+              />
+            </template>,
+          );
+          assert.strictEqual(live, 2);
+
+          events[0]!.title = 'renamed';
+          await settled();
+          assert.dom('.chip').hasText('renamed');
+
+          events.splice(1, 1);
+          await settled();
+          assert.strictEqual(live, 1);
+
+          await clearRender();
+          assert.strictEqual(live, 0);
+        },
+      );
+
+      t(
+        'custom view content and noEventsContent as components',
+        async function (assert) {
+          const CustomView: TOC<{ Args: { arg: ViewContentInfo } }> = <template>
+            <div class="custom-view-content">{{@arg.view.type}}</div>
+          </template>;
+          const Empty = <template>
+            <div class="empty-message">no events</div>
+          </template>;
+          const views = { customView: { content: CustomView } };
+          const ref = createRef<FullCalendarRef>();
+          await render(
+            <template>
+              <FullCalendar
+                @initialView="customView"
+                @views={{views}}
+                @plugins={{OPTIONS.plugins}}
+                @noEventsContent={{Empty}}
+                @contentRenderer={{mode.value}}
+                @ref={{ref.set}}
+              />
+            </template>,
+          );
+          assert.dom('.custom-view-content').hasText('customView');
+
+          ref.current!.getApi().changeView('listDay');
+          await settled();
+          assert.dom('.empty-message').exists({ count: 1 });
+        },
+      );
+
+      t('reacts to tracked state the component reads', async function (assert) {
+        class State {
+          @tracked suffix = '';
+        }
+        const state = new State();
+        const Suffixed: TOC<{ Args: { arg: EventDisplayInfo } }> = <template>
+          <span class="suffixed">{{@arg.event.title}}{{state.suffix}}</span>
+        </template>;
+        const events = [{ title: 'a', start: INITIAL_DATE }];
+        await render(
+          <template>
+            <FullCalendar
+              @options={{OPTIONS}}
+              @events={{events}}
+              @eventContent={{Suffixed}}
+              @contentRenderer={{mode.value}}
+            />
+          </template>,
+        );
+        state.suffix = '!';
+        await settled();
+        assert.dom('.suffixed').hasText('a!');
+      });
+    },
+  );
+}
 
 module(
   'render-content: performance, month view with 300 events',
@@ -503,6 +512,7 @@ module(
                   <FullCalendar
                     @options={{options}}
                     @eventContent={{PerfChip}}
+                    @contentRenderer="in-element"
                   />
                 </template>,
               );
@@ -524,7 +534,7 @@ module(
             },
           ],
           [
-            'render-component, component option',
+            'render-component (default), component option',
             async (state) => {
               current = state;
               await render(

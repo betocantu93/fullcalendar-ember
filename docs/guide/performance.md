@@ -15,22 +15,24 @@ was developed on): a month view with **300 events**, each rendered by a named bl
 
 The test fails if the first two exceed 3 s and 1 s, which only an accidental quadratic path would do.
 
-## `in-element` vs `renderComponent`
+## Named blocks vs components
 
-`tests/integration/render-content-test.gts` renders the same 300-event month with each content
-strategy, five rounds in rotating order, and reports medians (two runs, headless Chromium, ms):
+Content arrives two ways, and both are cheap. `tests/integration/render-content-test.gts` renders the
+same 300-event month with each strategy, five rounds in rotating order, and reports medians (two
+runs, headless Chromium, ms):
 
 | Strategy | Initial render | Update all 300 | Teardown |
 |---|---|---|---|
-| `<FullCalendar>`, component option, `in-element` (default) | 70-73 | 8-9 | 27-30 |
-| `<FullCalendar>`, named block, `in-element` | 58-77 | 8-10 | 28-37 |
-| `<FullCalendar>`, component option, `@contentRenderer="render-component"` | 57-59 | 7-9 | 18-24 |
-| `createContentRenderer` in a hand-written modifier (no `<FullCalendar>`) | 39-46 | 8-9 | 21-24 |
+| Named block (`in-element`) | 53-56 | 8 | 15-17 |
+| Component option, `renderComponent` (default) | 54-60 | 7-8 | 15-22 |
+| Component option, `@contentRenderer="in-element"` | 46-55 | 7-8 | 18-19 |
+| `createContentRenderer` in a hand-written modifier (no `<FullCalendar>`) | 43-44 | 7 | 15 |
 
-`renderComponent` is a little faster to render and tear down, and fills each container
-synchronously, so FullCalendar measures the real content on its first pass. The hand-written
-modifier is fastest because it skips `<FullCalendar>`'s option diffing (and with it, tracked data
-updating in place). Updates cost the same everywhere: one tracked change, 300 small re-renders.
+The differences between the `<FullCalendar>` strategies are within run-to-run noise, so pick by API,
+not speed. What `renderComponent` changes is timing: it fills each container synchronously, so
+FullCalendar measures the real content on its first pass instead of re-measuring a microtask later.
+The hand-written modifier is fastest because it skips `<FullCalendar>`'s option diffing (and with it,
+tracked data updating in place).
 
 How it stays cheap:
 

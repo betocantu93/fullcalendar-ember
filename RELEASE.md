@@ -47,7 +47,7 @@ workflow by hand (Actions → Publish → Run workflow).
 pnpm --filter fullcalendar-ember lint            # eslint, prettier, ember-tsc, publint
 pnpm --filter fullcalendar-ember lint:treeshake  # unused plugins stay out of a consumer bundle
 pnpm test                                        # QUnit (ported adapter tests)
-pnpm dlx @embroider/try apply ember-lts-6.4 --cwd packages/fullcalendar-ember   # one Ember version locally
+pnpm dlx @embroider/try apply ember-lts-6.12 --cwd packages/fullcalendar-ember   # one Ember version locally
 pnpm test:e2e                                    # Playwright on the examples app
 node scripts/parity.mjs --check
 ```

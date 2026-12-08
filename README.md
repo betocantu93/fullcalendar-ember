@@ -5,10 +5,14 @@ official React, Vue and Angular adapters.
 
 - **Every option is an arg** (or pass them in `@options`), diffed like the Angular adapter: only
   changed options reach `resetOptions`, and tracked arrays/objects update the calendar in place.
-- **Content injection with named blocks or components** (rendered with `in-element`, or with Ember's
-  `renderComponent`) for all 24 content options (`eventContent`,
-  `dayHeaderContent`, `slotHeaderContent`, `resourceCellContent`, ...), rendered with `in-element`
-  into FullCalendar's own containers, with full teardown.
+- **Content injection, two ways** for all 24 content options (`eventContent`, `dayHeaderContent`,
+  `resourceCellContent`, ...):
+  - **named blocks**, written inline and closing over your component's state (rendered with
+    `in-element` into FullCalendar's containers);
+  - **components**, passed as the option (rendered with Ember's `renderComponent` straight into
+    each container, and usable in a calendar you build yourself via `createContentRenderer`).
+
+  Mix them freely; both update in place and are torn down with their container.
 - **`@ref` → `getApi()`**, `useCalendarController()` for custom toolbars, typed signatures (Glint).
 - Standard and premium plugins; premium comes from `fullcalendar-scheduler` (commercial, see below).
 
@@ -22,6 +26,7 @@ import 'fullcalendar-ember/themes/classic/palette.css';
 
 const plugins = [classicThemePlugin, dayGridPlugin];
 
+// a named block...
 <template>
   <FullCalendar @plugins={{plugins}} @initialView="dayGridMonth" @events={{@events}}>
     <:eventContent as |arg|>
@@ -31,7 +36,16 @@ const plugins = [classicThemePlugin, dayGridPlugin];
 </template>
 ```
 
-**Docs and live examples:** https://betocantu93.github.io/fullcalendar-ember/
+```gts
+// ...or a component (it gets FullCalendar's argument as @arg)
+const EventCard = <template><b>{{@arg.timeText}}</b> <i>{{@arg.event.title}}</i></template>;
+
+<template>
+  <FullCalendar @plugins={{plugins}} @initialView="dayGridMonth" @events={{@events}} @eventContent={{EventCard}} />
+</template>
+```
+
+**Docs and live examples:** https://betocantu93.github.io/fullcalendar-ember/ · Requires `ember-source` 6.12.1+.
 
 ## Do you need this package?
 
@@ -53,7 +67,7 @@ const calendar = modifier((element, [options]) => {
 ```
 
 If you want Ember components in that hand-made calendar, `createContentRenderer` from this package
-plugs Ember's `renderComponent` into it (ember-source 6.8+, see
+plugs Ember's `renderComponent` into it (see
 [Content injection](https://betocantu93.github.io/fullcalendar-ember/guide/custom-content)):
 
 ```gts
@@ -63,7 +77,7 @@ const instance = new Calendar(element, { ...options, ...content.options });
 
 Reach for the `<FullCalendar>` component when you need one of these, which are where the work is:
 
-- **Ember content inside the calendar, as named blocks.** Out of the box, `eventContent`,
+- **Ember content inside the calendar, as named blocks or components.** Out of the box, `eventContent`,
   `dayCellTopContent`, `resourceCellContent` and the other content options take strings, HTML or
   DOM nodes. Rendering named blocks or components there (with services, modifiers and tracked
   state) means filling the empty boxes FullCalendar draws for each event, day or resource with

@@ -19,8 +19,8 @@ hero:
       link: /examples/
 
 features:
-  - title: Named blocks for every slot
-    details: eventContent, dayHeaderContent, slotHeaderContent, resourceCellContent and the other 20 content options render Glimmer blocks or components into FullCalendar's own DOM, with teardown.
+  - title: Named blocks or components, your pick
+    details: eventContent, dayHeaderContent, resourceCellContent and the other 21 content options take a named block (rendered with in-element) or a component (rendered with renderComponent, even in a calendar you build yourself), with full teardown.
   - title: Tracked data in, minimal updates out
     details: Options are diffed like the Angular adapter does; events in tracked arrays update in place, and only changed options reach resetOptions.
   - title: Parity with the official adapters
