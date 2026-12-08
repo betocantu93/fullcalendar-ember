@@ -19,4 +19,5 @@ export {
   createContentRenderer,
   type ContentRenderer,
   type ContentComponents,
+  type ContentRendererOptions,
 } from './render-content.ts';

@@ -1,6 +1,7 @@
 // Ember addition: every way to inject content, side by side.
 // - named blocks (`<:eventContent as |arg|>`), the Ember counterpart of Vue slots / Angular templates
-// - a component given as an option (`@dayHeaderContent={{DayHeader}}`), receiving `@arg`
+// - a component given as an option (`@dayHeaderContent={{DayHeader}}`), receiving `@arg` (rendered
+//   with Ember's renderComponent; see the component-content example for more)
 // - a function returning a component per call (`@moreLinkContent`)
 // - vanilla content (`{ html }`), which FullCalendar renders itself
 // Block content reads tracked state from the surrounding component, so toggling "compact" re-renders

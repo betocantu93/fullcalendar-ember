@@ -946,7 +946,9 @@
     "examples/ember/app/examples/time-zones.gts",
     "examples/ember/app/examples/theming.gts",
     "examples/ember/app/examples/custom-rendering.gts",
-    "examples/ember/app/examples/showcase.gts"
+    "examples/ember/app/examples/showcase.gts",
+    "examples/ember/app/examples/component-content.gts",
+    "examples/ember/app/examples/hand-built-calendar.gts"
   ],
   "siteDemosFetched": "2026-12-08"
 }

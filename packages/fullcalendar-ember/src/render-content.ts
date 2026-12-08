@@ -14,11 +14,14 @@ How it works: FullCalendar draws an empty container per content slot and reports
 updates a tracked `@arg`; `isActive: false` destroys it.
 */
 import { renderComponent } from '@ember/renderer';
+import { buildWaiter } from '@ember/test-waiters';
 import { tracked } from '@glimmer/tracking';
 import type Owner from '@ember/owner';
 import type { CustomRendering } from 'fullcalendar/protected-api';
 import { isComponent } from './-private/content.ts';
 import type { ContentComponent, ContentOptionName } from './types.ts';
+
+const waiter = buildWaiter('fullcalendar-ember:content-renderer');
 
 /** The reactive args of one rendered container: `@arg` updates in place. */
 class ContentArgs {
@@ -70,11 +73,53 @@ export interface ContentRenderer {
  * content.destroy();
  * ```
  */
+export interface ContentRendererOptions {
+  /**
+   * Render new containers synchronously, while FullCalendar draws them (so it measures the real
+   * content). Only safe outside autotracking: inside a modifier's install, a synchronous render
+   * would record the components' tracked reads on the modifier, and the next content update would
+   * re-run the modifier (re-creating the calendar). Default `false`: new containers render one
+   * microtask later (before paint; `settled()` waits for it). `<FullCalendar>` creates its calendar
+   * outside autotracking and passes `true`.
+   */
+  sync?: boolean;
+}
+
 export function createContentRenderer(
   owner: Owner | object,
   components: ContentComponents = {},
+  { sync = false }: ContentRendererOptions = {},
 ): ContentRenderer {
   const live = new Map<string, Rendered>();
+  const pending = new Map<string, CustomRendering<unknown>>(); // new containers awaiting render
+  let flushToken: unknown = null;
+  let destroyed = false;
+
+  function flush() {
+    if (flushToken) {
+      waiter.endAsync(flushToken);
+      flushToken = null;
+    }
+    if (destroyed) {
+      pending.clear();
+      return;
+    }
+    for (const customRendering of pending.values()) {
+      live.set(
+        customRendering.id,
+        render(customRendering, customRendering.generatorMeta as object),
+      );
+    }
+    pending.clear();
+  }
+
+  function schedule(customRendering: CustomRendering<unknown>) {
+    pending.set(customRendering.id, customRendering);
+    if (!flushToken) {
+      flushToken = waiter.beginAsync();
+      queueMicrotask(flush);
+    }
+  }
 
   const customRenderingMetaMap: Record<string, unknown> = {};
   for (const [name, component] of Object.entries(components)) {
@@ -113,6 +158,7 @@ export function createContentRenderer(
     const meta: unknown = customRendering.generatorMeta;
 
     if (!customRendering.isActive || !isComponent(meta)) {
+      pending.delete(customRendering.id);
       if (existing) {
         existing.result.destroy();
         live.delete(customRendering.id);
@@ -130,20 +176,27 @@ export function createContentRenderer(
     }
 
     existing?.result.destroy(); // another component, or FullCalendar moved the container
-    live.set(customRendering.id, render(customRendering, meta));
+    live.delete(customRendering.id);
+    if (sync) {
+      live.set(customRendering.id, render(customRendering, meta));
+    } else {
+      schedule(customRendering); // a later report for the same id replaces this one
+    }
   }
 
   return {
     options: { handleCustomRendering: handle, customRenderingMetaMap },
     handle,
     destroy() {
+      destroyed = true;
+      pending.clear();
       for (const { result } of live.values()) {
         result.destroy();
       }
       live.clear();
     },
     get size() {
-      return live.size;
+      return live.size + pending.size;
     },
   };
 }

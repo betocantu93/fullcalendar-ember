@@ -140,6 +140,13 @@ builds args from `Object.keys`), so a re-rendered container updates in place; `i
 destroys it. Used standalone (a calendar you create yourself) and by `<FullCalendar
 @contentRenderer="render-component">` for component-valued options; blocks always use `in-element`.
 
+Timing: `createContentRenderer` renders new containers in a microtask by default (`sync: false`).
+Found with the hand-built example: `renderComponent` can render synchronously inside a modifier's
+autotracked install; the components' `@arg` reads were then recorded on the modifier, so the next
+update re-ran it and re-created the calendar (with its original events). `<FullCalendar>` creates
+its calendar in a microtask outside autotracking and passes `sync: true`, keeping the synchronous
+fill. Updates (`args.arg = ...`, a write) and destroys are always synchronous.
+
 Findings: `renderComponent` keeps one renderer per owner, separate from the app's; outside Ember's
 render it fills the container synchronously (FullCalendar measures real content), during a modifier
 install it waits for the next render. Measured against `in-element` at 300 events (see

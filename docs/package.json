@@ -14,7 +14,8 @@
     "fullcalendar-ember": "workspace:*",
     "fullcalendar-scheduler": "~7.1.5",
     "temporal-polyfill": "^1.0.7",
-    "ember-modifier": "^4.3.0"
+    "ember-modifier": "^4.3.0",
+    "fullcalendar": "~7.1.5"
   },
   "devDependencies": {
     "@babel/core": "^8.1.3",

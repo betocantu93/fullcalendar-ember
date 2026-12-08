@@ -99,3 +99,26 @@ test('timeline-selectable: the buttons select through the Calendar API', async (
   await expect.poll(() => logs.some((l) => l.startsWith('select callback') && l.endsWith(' g'))).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('component-content: components keep their own state and render per event type', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/examples/component-content');
+  const root = page.locator('.ex-component-content');
+  await expect(root.locator('.cc-all-day').first()).toContainText('Conference');
+  await expect(root.locator('.cc-day-header').first()).toBeVisible();
+  const meeting = root.locator('.cc-timed', { hasText: 'Meeting' });
+  await meeting.locator('.cc-star').click();
+  await expect(meeting).toHaveClass(/cc-starred/);
+  await expect(meeting.locator('.cc-star')).toHaveText('★');
+  expect(errors).toEqual([]);
+});
+
+test('hand-built-calendar: createContentRenderer components update through the Calendar API', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/examples/hand-built-calendar');
+  const root = page.locator('.ex-hand-built-calendar');
+  await expect(root.locator('.hb-event', { hasText: 'Conference' })).toBeVisible();
+  await root.getByRole('button', { name: /Rename/ }).click();
+  await expect(root.locator('.hb-event', { hasText: 'Meeting (moved online)' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

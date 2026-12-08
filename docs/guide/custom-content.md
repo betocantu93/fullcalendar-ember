@@ -21,6 +21,10 @@ container (an event leaves the view, you navigate, or the calendar is destroyed)
 
 <EmberDemo name="custom-rendering" />
 
+The demo above mixes both: named blocks for events and the empty-list message, components for day
+headers and the "+N more" link. More live examples: [components](/examples/component-content),
+[a hand-built calendar](/examples/hand-built-calendar), [named blocks](/examples/custom-rendering).
+
 ## Named blocks
 
 The Ember counterpart of Vue's slots and Angular's `<ng-template>`s. The block receives the
@@ -74,6 +78,13 @@ A function can pick a component per call:
 eventContent: (arg) => (arg.event.allDay ? AllDayCard : TimedCard),
 ```
 
+Live: each timed event is a class component with its own state (click the star), all-day events are
+a template-only component, and the day headers are a component too.
+
+<EmberDemo name="component-content" />
+
+Code: [component-content example](/examples/component-content).
+
 Components render with Ember's [`renderComponent`](https://github.com/emberjs/rfcs/blob/main/text/1099-renderComponent.md)
 (`@ember/renderer`) straight into each container, synchronously, so FullCalendar measures the real
 content on its first pass. `@contentRenderer="in-element"` renders them from the template instead,
@@ -108,6 +119,19 @@ export default class MyCalendar extends Component {
   <template><div {{this.calendar @events}}></div></template>
 }
 ```
+
+Live (the button changes the event through the Calendar API; its component re-renders in place):
+
+<EmberDemo name="hand-built-calendar" />
+
+Code: [hand-built calendar example](/examples/hand-built-calendar).
+
+Timing: `createContentRenderer` renders new boxes one microtask after FullCalendar draws them
+(before the browser paints; `settled()` in tests waits for it). Rendering them synchronously inside
+a modifier would record the components' tracked reads on the modifier, and the next content update
+would re-run it, re-creating the calendar. If you create the calendar outside autotracking (in an
+event handler, or after a microtask, as `<FullCalendar>` does), pass `{ sync: true }` as the third
+argument to fill boxes while FullCalendar draws them.
 
 You give up what `<FullCalendar>` adds on top (option diffing, tracked data updating in place, named
 blocks), so this fits calendars whose options rarely change.

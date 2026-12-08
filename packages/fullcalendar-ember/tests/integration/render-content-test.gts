@@ -127,13 +127,17 @@ module('render-content: createContentRenderer (standalone)', function (hooks) {
   );
 
   t(
-    'outside a render (e.g. an event handler), content is in the DOM synchronously',
+    'with { sync: true }, outside a render, content is in the DOM synchronously',
     async function (assert) {
       const element = document.createElement('div');
       document.querySelector('#ember-testing')!.append(element);
-      const content = createContentRenderer(getOwner(this) as Owner, {
-        eventContent: Chip,
-      });
+      const content = createContentRenderer(
+        getOwner(this) as Owner,
+        {
+          eventContent: Chip,
+        },
+        { sync: true },
+      );
       const calendar = new Calendar(element, {
         ...(OPTIONS as object),
         events: [{ title: 'a', start: INITIAL_DATE }],

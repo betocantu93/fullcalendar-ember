@@ -112,8 +112,11 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
     // render with Ember's renderComponent, straight into each container, unless
     // `@contentRenderer="in-element"` routes them through the template too.
     if (args.contentRenderer !== 'in-element') {
-      const contentRenderer = (this.contentRenderer =
-        createContentRenderer(owner));
+      const contentRenderer = (this.contentRenderer = createContentRenderer(
+        owner,
+        {},
+        { sync: true },
+      ));
       this.handleCustomRendering = (customRendering) => {
         if (isBlockMeta(customRendering.generatorMeta)) {
           storeHandle(customRendering);

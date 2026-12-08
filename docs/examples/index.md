@@ -21,3 +21,7 @@ site's theme, palette and light/dark picker: [month](./demos-month), [week](./de
 [year grid](./demos-year-grid), [year stacked](./demos-year-stacked),
 [year continuous](./demos-year-continuous), [list](./demos-list),
 [resource timeline](./demos-timeline) and [resource columns](./demos-resource-columns).
+
+Content injection, live: [named blocks and components mixed](./custom-rendering),
+[components with `renderComponent`](./component-content) and
+[components in a hand-built calendar with `createContentRenderer`](./hand-built-calendar).
