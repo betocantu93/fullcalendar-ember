@@ -1,3 +1,7 @@
+---
+description: "Install fullcalendar-ember and render a FullCalendar 7 calendar in Ember: plugins, themes, CSS and locales."
+---
+
 # Getting started
 
 fullcalendar-ember is the Ember counterpart of FullCalendar's official

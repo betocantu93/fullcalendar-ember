@@ -1,3 +1,7 @@
+---
+description: "Glint and TypeScript types for <FullCalendar>: signatures, block arguments, content components and premium augmentation."
+---
+
 # TypeScript
 
 The package ships Glint-ready types. `<FullCalendar>`'s signature types every option arg, every named

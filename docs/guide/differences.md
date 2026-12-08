@@ -1,3 +1,7 @@
+---
+description: "Where fullcalendar-ember deliberately differs from the React, Vue and Angular adapters, and why."
+---
+
 # Differences from upstream
 
 The API follows the official adapters. Where Ember works differently, this is what changes (also in

@@ -41,6 +41,13 @@ for (const e of entries) {
   const md = [
     '---',
     'pageClass: example-page',
+    `description: ${JSON.stringify(
+      e.upstream?.startsWith('https://')
+        ? `The ${siteTitle(name)} demo from fullcalendar.io, running live in Ember with fullcalendar-ember.`
+        : e.upstream
+          ? `FullCalendar's ${title(name)} example (${basename(e.upstream)}), ported to Ember and running live.`
+          : `${title(name)}: an Ember-specific fullcalendar-ember example, running live.`,
+    )}`,
     'aside: false',
     '---',
     '',

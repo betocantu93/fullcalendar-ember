@@ -1,3 +1,7 @@
+---
+description: "How fullcalendar-ember keeps option diffing and content rendering cheap, with measured numbers for 300 events."
+---
+
 # Performance
 
 Measured by `tests/integration/ember-test.gts` (QUnit, headless Chromium, on the CI-class machine this

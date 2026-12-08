@@ -50,7 +50,24 @@ export default defineConfig({
   base,
   cleanUrls: true,
   lastUpdated: false,
-  head: [['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }]],
+  head: [
+    ['link', { rel: 'icon', href: `${base}favicon.svg`, type: 'image/svg+xml' }],
+    ['meta', { name: 'theme-color', content: '#3788d8' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'fullcalendar-ember' }],
+    ['meta', { property: 'og:image', content: `https://betocantu93.github.io/fullcalendar-ember/hero.webp` }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+  ],
+  transformPageData(pageData) {
+    // every page gets og:title / og:description from its own title and description
+    const title = pageData.frontmatter.title ?? pageData.title;
+    const description = pageData.frontmatter.description ?? pageData.description;
+    pageData.frontmatter.head ??= [];
+    pageData.frontmatter.head.push(
+      ['meta', { property: 'og:title', content: title ? `${title} | fullcalendar-ember` : 'fullcalendar-ember' }],
+      ['meta', { property: 'og:description', content: description || 'FullCalendar 7 for Ember.' }],
+    );
+  },
 
   themeConfig: {
     logo: '/favicon.svg',

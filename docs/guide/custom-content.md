@@ -1,3 +1,7 @@
+---
+description: "Render FullCalendar content (eventContent, dayHeaderContent and 22 more) with Ember named blocks, components or functions."
+---
+
 # Custom content
 
 FullCalendar's [content injection](https://fullcalendar.io/docs/content-injection) options

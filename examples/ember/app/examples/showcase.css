@@ -1,0 +1,30 @@
+.ex-showcase {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  font-size: 13px;
+  padding: 16px;
+}
+
+.ex-showcase .calendar {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.ex-showcase .showcase-event {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  align-items: baseline;
+  padding: 2px 4px;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.ex-showcase .showcase-title {
+  font-weight: 600;
+}
+
+.ex-showcase .showcase-time {
+  opacity: 0.85;
+  font-size: 11px;
+  width: 100%;
+}

@@ -1,3 +1,7 @@
+---
+description: "Pass FullCalendar options as args or @options, handle callbacks, and update options from tracked state with minimal resets."
+---
+
 # Options and callbacks
 
 `<FullCalendar>` accepts every [FullCalendar option](https://fullcalendar.io/docs) (this site does not

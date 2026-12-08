@@ -50,6 +50,18 @@ let demos = 0;
 for (const path of await htmlPages(dist)) {
   current = path;
   await page.goto(`${origin}${base}${path}`, { waitUntil: 'networkidle' });
+  // every page: a title, a description, and no broken images
+  const meta = await page.evaluate(() => ({
+    title: document.title.trim(),
+    description: document.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() ?? '',
+    ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute('content') ?? '',
+    brokenImages: [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.src),
+  }));
+  if (!meta.title) problems.push(`${path}: no <title>`);
+  if (!meta.description) problems.push(`${path}: no meta description`);
+  if (!meta.ogTitle) problems.push(`${path}: no og:title`);
+  for (const src of meta.brokenImages) problems.push(`${path}: broken image ${src}`);
+
   const count = await page.locator('.ember-demo').count();
   for (let i = 0; i < count; i++) {
     const demo = page.locator('.ember-demo').nth(i);
@@ -69,4 +81,4 @@ if (problems.length) {
   console.error(`docs smoke: ${problems.length} problem(s)\n${problems.join('\n')}`);
   process.exit(1);
 }
-console.log(`docs smoke: ${demos} demos rendered, no errors`);
+console.log(`docs smoke: ${demos} demos rendered, every page has title and description meta, no errors`);

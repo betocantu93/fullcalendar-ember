@@ -1,3 +1,7 @@
+---
+description: "Every FullCalendar example and fullcalendar.io demo, running live in Ember with fullcalendar-ember."
+---
+
 # Examples
 
 Every example in FullCalendar's repository, running in Ember: the 18 standard and 22 premium example

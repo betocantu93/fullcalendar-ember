@@ -1,3 +1,7 @@
+---
+description: "Build your own toolbar outside the calendar with useCalendarController, a tracked CalendarController."
+---
+
 # Custom toolbar markup
 
 FullCalendar 7 can be driven by a `CalendarController`, so you can render your own toolbar outside the
