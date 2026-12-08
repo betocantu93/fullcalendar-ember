@@ -1,3 +1,7 @@
+---
+description: "Reach the FullCalendar Calendar API (getApi) from Ember through the @ref callback, and the utilities the package re-exports."
+---
+
 # Calendar API
 
 The other adapters expose `getApi()` on the component (`ref.current.getApi()` in React, a template ref

@@ -1,14 +1,30 @@
-# Custom content
+---
+description: "Render FullCalendar content (eventContent, dayHeaderContent and 22 more) with Ember named blocks or components, inside <FullCalendar> or in a calendar you build yourself."
+---
+
+# Content injection
 
 FullCalendar's [content injection](https://fullcalendar.io/docs/content-injection) options
-(`eventContent`, `dayHeaderContent`, `dayCellTopContent`, ...) take Ember content three ways.
+(`eventContent`, `dayHeaderContent`, `dayCellTopContent`, `resourceCellContent` and 20 more) take
+Ember content. There are **two first-class ways**, and you can mix them in one calendar:
+
+| | Named blocks | Components |
+|---|---|---|
+| Looks like | a `<:eventContent as \|arg\|>` block | `@eventContent` (or the option) set to a component |
+| Best for | content written inline, closing over the surrounding component's state | reusable content, and content picked in JS per event |
+| Rendered with | `in-element`, from `<FullCalendar>`'s template | Ember's `renderComponent`, straight into each container |
+| Works without `<FullCalendar>` | no | yes, with `createContentRenderer` |
+
+Both get the same argument FullCalendar's option function would, re-render in place when it changes,
+work with services, modifiers and tracked state, and are destroyed when FullCalendar removes their
+container (an event leaves the view, you navigate, or the calendar is destroyed).
 
 <EmberDemo name="custom-rendering" />
 
 ## Named blocks
 
-The Ember counterpart of Vue's slots and Angular's `<ng-template>`s. The block receives the same
-argument the option function would:
+The Ember counterpart of Vue's slots and Angular's `<ng-template>`s. The block receives the
+argument:
 
 ```gts
 <FullCalendar @options={{this.calendarOptions}}>
@@ -31,36 +47,70 @@ place (the same DOM element, no calendar re-render):
 </:eventContent>
 ```
 
-Blocks are rendered with `in-element` into the containers FullCalendar creates. Components in them
-are regular Glimmer components: services, modifiers and destructors all work, and they are destroyed
-when FullCalendar removes the container (an event leaves the view, you navigate, or the calendar is
-destroyed).
+`<FullCalendar>` renders blocks with `in-element` into the containers FullCalendar creates, one
+microtask after FullCalendar draws them (FullCalendar re-measures when they fill).
 
 ## Components
 
-A component given as the option renders with the argument as `@arg`:
+The Ember counterpart of returning JSX in React or a VNode in Vue. A component given as the option
+receives the argument as `@arg`:
 
 ```gts
 import type { TOC } from '@ember/component/template-only';
 import type { EventDisplayInfo } from 'fullcalendar-ember';
 
-const EventChip: TOC<{ Args: { arg: EventDisplayInfo } }> = <template>
-  <span class="chip">{{@arg.event.title}}</span>
+const EventCard: TOC<{ Args: { arg: EventDisplayInfo } }> = <template>
+  <span class="card">{{@arg.event.title}}</span>
 </template>;
 
 <template>
-  <FullCalendar @options={{options}} @eventContent={{EventChip}} />
+  <FullCalendar @options={{options}} @eventContent={{EventCard}} />
 </template>
 ```
 
-A function can pick a component per call (like returning JSX in React or a VNode in Vue):
+A function can pick a component per call:
 
 ```js
-eventContent: (arg) => (arg.event.allDay ? AllDayChip : TimedChip),
+eventContent: (arg) => (arg.event.allDay ? AllDayCard : TimedCard),
 ```
 
-Components also work inside `views` (a custom view's `content` or `component`) and in
+Components render with Ember's [`renderComponent`](https://github.com/emberjs/rfcs/blob/main/text/1099-renderComponent.md)
+(`@ember/renderer`) straight into each container, synchronously, so FullCalendar measures the real
+content on its first pass. `@contentRenderer="in-element"` renders them from the template instead,
+like blocks. Components also work inside `views` (a custom view's `content` or `component`) and in
 `resourceColumns` (`headerContent`, `cellContent`).
+
+### In a calendar you build yourself
+
+`createContentRenderer` gives the same component rendering to a `Calendar` you create with
+FullCalendar's plain JavaScript API, without `<FullCalendar>`:
+
+```gts
+import Component from '@glimmer/component';
+import { modifier } from 'ember-modifier';
+import { getOwner } from '@ember/owner';
+import { Calendar } from 'fullcalendar';
+import dayGridPlugin from 'fullcalendar/daygrid';
+import { createContentRenderer } from 'fullcalendar-ember';
+import EventCard from './event-card';
+
+export default class MyCalendar extends Component {
+  calendar = modifier((element, [events]) => {
+    const content = createContentRenderer(getOwner(this), { eventContent: EventCard });
+    const calendar = new Calendar(element, { plugins: [dayGridPlugin], events, ...content.options });
+    calendar.render();
+    return () => {
+      calendar.destroy();
+      content.destroy();
+    };
+  });
+
+  <template><div {{this.calendar @events}}></div></template>
+}
+```
+
+You give up what `<FullCalendar>` adds on top (option diffing, tracked data updating in place, named
+blocks), so this fits calendars whose options rarely change.
 
 ## Vanilla content
 
@@ -71,7 +121,8 @@ Everything FullCalendar's plain JavaScript API accepts still works: a string, `{
 
 If an option is set *and* a block of the same name is passed, the option wins when it returns
 something (as in Vue, where a render function beats a slot). If the option function returns nothing,
-the block renders.
+the block renders. Different options can use different styles: blocks for some, components for
+others.
 
 ## All content options
 

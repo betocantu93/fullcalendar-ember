@@ -1,3 +1,47 @@
+/* brand: FullCalendar's event blue; the hero glow mixes it with Ember's red */
+:root {
+  --vp-c-brand-1: #2f6fb8;
+  --vp-c-brand-2: #3788d8;
+  --vp-c-brand-3: #3788d8;
+  --vp-c-brand-soft: rgba(55, 136, 216, 0.14);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #3788d8 30%, #e04e39);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #3788d8 50%, #e04e39 50%);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+.dark {
+  --vp-c-brand-1: #6aa8ea;
+  --vp-c-brand-2: #4f98e2;
+  --vp-c-brand-3: #3788d8;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --vp-home-hero-image-filter: blur(72px);
+  }
+}
+
+.VPHero .image-src {
+  max-width: 300px;
+  max-height: 300px;
+  border-radius: 12px;
+}
+
+@media (min-width: 640px) {
+  .VPHero .image-src {
+    max-width: 380px;
+    max-height: 380px;
+  }
+}
+
+@media (min-width: 960px) {
+  .VPHero .image-src {
+    max-width: 480px;
+    max-height: 480px;
+  }
+}
+
 .ember-demo {
   position: relative;
   margin: 16px 0;

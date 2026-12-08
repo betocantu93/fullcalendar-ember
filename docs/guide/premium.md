@@ -1,3 +1,7 @@
+---
+description: "Use FullCalendar Premium (scheduler) plugins with fullcalendar-ember, and how license keys work in these docs."
+---
+
 # Premium plugins
 
 FullCalendar Premium (resource timeline, resource time grid/day grid, timeline, adaptive, scrollgrid)

@@ -1,3 +1,7 @@
+---
+description: "Install fullcalendar-ember and render a FullCalendar 7 calendar in Ember: plugins, themes, CSS and locales."
+---
+
 # Getting started
 
 fullcalendar-ember is the Ember counterpart of FullCalendar's official
@@ -13,7 +17,7 @@ pnpm add fullcalendar-ember temporal-polyfill
 `fullcalendar` comes along as a dependency. `temporal-polyfill` is a peer dependency of FullCalendar 7
 (dates and time zones go through Temporal), so install it yourself, as with the other adapters.
 
-Requirements: `ember-source` 6.4 or newer, an Embroider (Vite) or classic app (the addon is a v2
+Requirements: `ember-source` 6.12.1 or newer, an Embroider (Vite) or classic app (the addon is a v2
 addon).
 
 ## A calendar
@@ -66,6 +70,6 @@ The package is ESM with `"sideEffects"` limited to CSS, so plugins you don't imp
 ## Next
 
 - [Options and callbacks](./options): how args are diffed, and reactivity with tracked data
-- [Custom content](./custom-content): named blocks and components for event content, day cells, headers...
+- [Content injection](./custom-content): named blocks or components for event content, day cells, headers...
 - [Calendar API](./api): `getApi()` through `@ref`
 - [Examples](/examples/): every upstream example, live

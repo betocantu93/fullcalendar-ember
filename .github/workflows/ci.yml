@@ -54,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [ember-lts-6.4, ember-lts-6.8, ember-lts-6.12, ember-latest, ember-beta]
+        scenario: [ember-lts-6.12, ember-latest, ember-beta]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

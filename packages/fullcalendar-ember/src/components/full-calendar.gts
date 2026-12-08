@@ -11,6 +11,10 @@ import {
   type CustomRendering,
 } from 'fullcalendar/protected-api';
 import { OPTION_IS_DEEP } from '../-private/options.ts';
+import {
+  createContentRenderer,
+  type ContentRenderer,
+} from '../render-content.ts';
 import { deepCopy, deepEqual } from '../-private/obj.ts';
 import {
   blockMeta,
@@ -40,7 +44,12 @@ interface PendingUpdate {
 }
 
 /** Args of `<FullCalendar>` that are not calendar options. */
-const OWN_ARGS = new Set(['options', 'deepChangeDetection', 'ref']);
+const OWN_ARGS = new Set([
+  'options',
+  'deepChangeDetection',
+  'ref',
+  'contentRenderer',
+]);
 
 const eq = (a: unknown, b: unknown) => a === b;
 
@@ -80,6 +89,7 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
   private customRenderingMap = new Map<string, CustomRendering<unknown>>();
   private rerenderToken: unknown = null;
   private pendingUpdate: PendingUpdate | null = null;
+  private contentRenderer: ContentRenderer | undefined;
   private handleCustomRendering: (
     customRendering: CustomRendering<unknown>,
   ) => void;
@@ -95,8 +105,25 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
       this.customRenderingMap = customRenderingMap; // the same Map, mutated: renderId invalidates
       this.scheduleRerender();
     });
-    this.handleCustomRendering =
-      customRenderingStore.handle.bind(customRenderingStore);
+    const storeHandle = customRenderingStore.handle.bind(customRenderingStore);
+
+    // Two ways content arrives (DESIGN.md 3.2): named blocks render from this component's template
+    // with `in-element` (blocks only exist in templates); components given as content options
+    // render with Ember's renderComponent, straight into each container, unless
+    // `@contentRenderer="in-element"` routes them through the template too.
+    if (args.contentRenderer !== 'in-element') {
+      const contentRenderer = (this.contentRenderer =
+        createContentRenderer(owner));
+      this.handleCustomRendering = (customRendering) => {
+        if (isBlockMeta(customRendering.generatorMeta)) {
+          storeHandle(customRendering);
+        } else {
+          contentRenderer.handle(customRendering);
+        }
+      };
+    } else {
+      this.handleCustomRendering = storeHandle;
+    }
 
     registerDestructor(this, () => {
       this.pendingUpdate = null;
@@ -106,6 +133,7 @@ export default class FullCalendar extends Component<FullCalendarSignature> {
         calendar.destroy();
         this.args.ref?.(null);
       }
+      this.contentRenderer?.destroy();
     });
   }
 

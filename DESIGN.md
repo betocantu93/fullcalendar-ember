@@ -81,7 +81,7 @@ import 'fullcalendar-ember/themes/classic/palette.css';
 | React `ref.current.getApi()`, Vue template ref `.getApi()`, Angular `@ViewChild` `.getApi()` | `@ref={{this.setCalendar}}` gets the component (with `getApi()`) after the calendar exists, `null` on teardown | Ember has no element/component refs |
 | Vue `attrs` on the root div, React `className` option | `...attributes` on the root `<div>` | the `class` option works too |
 | Vue slots `v-slot:eventContent="arg"`, Angular `<ng-template #eventContent let-arg>` | named blocks `<:eventContent as |arg|>` | all 24 content options |
-| React: function returning JSX; Vue: function returning a VNode | function returning a component, or a component directly; it gets `@arg` | `eventContent: EventChip` or `eventContent: (arg) => arg.event.allDay ? AllDay : Timed` |
+| React: function returning JSX; Vue: function returning a VNode | function returning a component, or a component directly; it gets `@arg`; rendered with `renderComponent` (or `createContentRenderer` for a hand-made `Calendar`) | `eventContent: EventChip` or `eventContent: (arg) => arg.event.allDay ? AllDay : Timed` |
 | Vue `useCalendarController()` / React hook | `useCalendarController()` | a `CalendarController` whose reads are tracked |
 | `@fullcalendar/vue3/all` (component with all plugins) | `fullcalendar-ember/all` exports `plugins` (array) | Glimmer can't forward arbitrary args and blocks through a wrapper |
 | `@fullcalendar/vue3-scheduler/resource-timeline` etc. | import `fullcalendar-scheduler/resource-timeline` directly | upstream's scheduler adapters are pure re-exports; keeps commercial code out of this MIT package |
@@ -94,7 +94,16 @@ options also accept components.
 
 ### 3.2 Content injection
 
-`customRenderingMetaMap` gets `{ block: name }` for every named block the caller passed (found with
+Two first-class paths, promoted equally in the docs and mixable in one calendar:
+
+- **Named blocks** (Vue slots / Angular templates): rendered with `in-element` from `<FullCalendar>`'s
+  template. Blocks only exist in templates, so this path is template-bound.
+- **Components** (React JSX / Vue VNodes): rendered with `renderComponent` straight into each
+  container (3.2.1), by default since the floor is 6.12.1; also available without `<FullCalendar>` via
+  `createContentRenderer`. `@contentRenderer="in-element"` sends components through the template
+  path instead.
+
+Template path details: `customRenderingMetaMap` gets `{ block: name }` for every named block the caller passed (found with
 `(has-block "...")`, passed to the modifier in a `hash`). The template renders:
 
 ```hbs
@@ -119,6 +128,25 @@ options also accept components.
   Vue does the equivalent with a render counter and `nextTick`.
 - Components given directly as an option are wrapped in a cached `() => Component`, since
   FullCalendar would call a class as a function. Same for `views.<name>.content/component`.
+  Their containers then go to `renderComponent` (default) or to the template path.
+
+### 3.2.1 Rendering from JavaScript (`renderComponent`)
+
+`src/render-content.ts`: `createContentRenderer(owner, components)` returns FullCalendar options
+(`handleCustomRendering`, `customRenderingMetaMap`) that render each container with
+`renderComponent(component, { into: containerEl, owner, args })` from `@ember/renderer` (RFC
+1099; public since ember-source 6.8, reliable from 6.12.1, section 4). `@arg` is an own getter over a `@tracked` field (renderComponent
+builds args from `Object.keys`), so a re-rendered container updates in place; `isActive: false`
+destroys it. Used standalone (a calendar you create yourself) and by `<FullCalendar
+@contentRenderer="render-component">` for component-valued options; blocks always use `in-element`.
+
+Findings: `renderComponent` keeps one renderer per owner, separate from the app's; outside Ember's
+render it fills the container synchronously (FullCalendar measures real content), during a modifier
+install it waits for the next render. Measured against `in-element` at 300 events (see
+docs/guide/performance): the same speed within noise (an earlier single run suggested 15-20% faster;
+with five rotated rounds it did not hold). It is the default for component-valued options since the
+floor moved to 6.12.1, for the synchronous fill; `@contentRenderer="in-element"` opts out. Named blocks
+always use `in-element`.
 
 ### 3.3 Option diffing
 
@@ -136,11 +164,13 @@ Port of Angular's `ngDoCheck` (snapshot per option, report added/changed/removed
 
 ## 4. Supported versions
 
-- Ember: `ember-source >= 6.4` (tested: 6.4 LTS, 6.8 LTS, 6.12 LTS, latest, beta via
-  `@embroider/try`). The addon's templates import `hash`; `eq` is a local function, so the 7.1
-  built-in keywords are not required. The addon code would run on 5.12, but before 6.x
-  `@glimmer/tracking` is a separate package that the tests' tracked collections can't resolve
-  under Embroider, so 5.x is untested and outside the peer range.
+- Ember: `ember-source >= 6.12.1` (tested: 6.12 LTS, latest, beta via `@embroider/try`).
+  Components render with `renderComponent` (`@ember/renderer`, 3.2.1). It is public since 6.8 but
+  verified broken for this use before 6.12.1: in 6.8.4, 6.9.0, 6.10.1 and 6.11.1 each call builds a
+  new renderer and `destroy()` leaves the root registered, so a removed container crashes the next
+  revalidation ("Cannot read properties of null (reading 'syscall')"); in 6.12.0 a component in a
+  hand-built calendar misses arg updates. 6.12.1 is the current LTS. The addon's templates import `hash`; `eq` is a local function, so the
+  7.1 built-in keywords are not required.
 - FullCalendar: `fullcalendar ~7.1.5` (dependency; the protected API used here, `CustomRenderingStore`,
   can change in a minor). `temporal-polyfill ^1.0.7` peer, as upstream. `fullcalendar-scheduler
   ~7.1.5` optional peer.
@@ -181,6 +211,6 @@ Ember-only tests (`ember-test.gts`): component options, teardown and leaks, `@re
 - M2 examples app: every upstream example page, both demo apps, the 8 fullcalendar.io demos: done
 - M3 docs (installation, options/handlers, content injection, calendar API, custom toolbar,
   premium/licensing, TypeScript, performance, differences, 54 example pages): done
-- M4 CI (lint, types, publint, tree-shaking, parity, QUnit, try matrix 6.4/6.8/6.12/latest/beta,
+- M4 CI (lint, types, publint, tree-shaking, parity, QUnit, try matrix 6.12/latest/beta,
   Playwright on 3 browsers, docs build + smoke), publish workflow, Pages deploy: written; first CI run
   pending the push
