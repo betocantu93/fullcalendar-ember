@@ -1,0 +1,681 @@
+{
+  "repo": "https://github.com/fullcalendar/fullcalendar-workspace",
+  "commit": "faf8beca15b4dcf37a01693ac27f09c0e69887c3",
+  "version": "7.1.5",
+  "tests": [
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "should render without crashing",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "should render without crashing"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "should unmount and destroy",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "should unmount and destroy"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "should have updatable props",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "should have updatable props"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "should accept a callback",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "should accept a callback"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "should expose an API",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "should expose an API"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "won't rerender toolbar if didn't change",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "won't rerender toolbar if didn't change"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "won't rerender events if nothing changed",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "won't rerender events if nothing changed"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "preserves day-grid hit detection when Strict Mode replays mount lifecycles",
+      "status": "n/a",
+      "reason": "React Strict Mode replays mount lifecycles; Ember has no equivalent. The spec also re-imports the dist modules after stubbing ResizeObserver (vi.resetModules), which a bundled Ember test app cannot do."
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "will not inifinitely recurse in strict mode with datesSet",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "will not inifinitely recurse in strict mode with datesSet"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "will not inifinitely recurse with datesSet and dateIncrement",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "will not inifinitely recurse with datesSet and dateIncrement"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "slot rendering inherits parent context",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "slot rendering inherits parent context"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "accepts jsx node for slot",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "accepts jsx node for slot"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "does not produce overlapping multiday events with custom eventContent",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "does not produce overlapping multiday events with custom eventContent"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "does not produce overlapping all-day & timed events with custom eventContent",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "does not produce overlapping all-day & timed events with custom eventContent"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "during foreground custom event rendering, receives el",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "during foreground custom event rendering, receives el"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "during background custom event rendering, receives el",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "during background custom event rendering, receives el"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "rerenders content-injection with latest render-func closure",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "rerenders content-injection with latest render-func closure"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "no unnecessary rerenders, using events, when parent rerenders",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "no unnecessary rerenders, using events, when parent rerenders"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "no unnecessary rerenders, using eventSources, when parent rerenders",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "no unnecessary rerenders, using eventSources, when parent rerenders"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "does not infinite loop on navLinks w/ dayCellTopContent",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "does not infinite loop on navLinks w/ dayCellTopContent"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "does not infinite loop on certain eventContent",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "does not infinite loop on certain eventContent"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "eventContent render can return true to use default rendering",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "eventContent render can return true to use default rendering"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "can render custom content in a custom view (with content setting)",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "can render custom content in a custom view (with ${settingName} setting)"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "can render custom content in a custom view (with component setting)",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "can render custom content in a custom view (with ${settingName} setting)"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "can render custom content AS FUNCTION in a custom view (with content setting)",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "can render custom content AS FUNCTION in a custom view (with ${settingName} setting)"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "can render custom content AS FUNCTION in a custom view (with component setting)",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "can render custom content AS FUNCTION in a custom view (with ${settingName} setting)"
+    },
+    {
+      "upstream": "standard/packages/react/tests/index.tsx",
+      "name": "custom view receives enough props for slicing",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-index-test.gts",
+      "match": "custom view receives enough props for slicing"
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "clears its long timers on unmount",
+      "mode": "normally",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-lifecycle-test.gts",
+      "match": "clears its long timers on unmount"
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "clears its long timers on unmount",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React Strict Mode double-invokes renders and replays mounts; Ember has no equivalent. The spec is ported in the \"normally\" mode."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "#8112: hiding in <Activity>, re-rendering, then unmounting leaves no long timers",
+      "mode": "normally",
+      "status": "n/a",
+      "reason": "React <Activity>; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "#8112: hiding in <Activity>, re-rendering, then unmounting leaves no long timers",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React <Activity>; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "#8092: a render discarded by Suspense leaves no long timers",
+      "mode": "normally",
+      "status": "n/a",
+      "reason": "React <Suspense> discarding a render; Glimmer never discards a render."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "#8092: a render discarded by Suspense leaves no long timers",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React <Suspense> discarding a render; Glimmer never discards a render."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "#8092: an async fetch from a render discarded by Suspense updates nothing",
+      "mode": "normally",
+      "status": "n/a",
+      "reason": "React <Suspense>; Glimmer never discards a render."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "#8092: an async fetch from a render discarded by Suspense updates nothing",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React <Suspense>; Glimmer never discards a render."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "renders the events of an async fetch that resolves after mount",
+      "mode": "normally",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/react-lifecycle-test.gts",
+      "match": "renders the events of an async fetch that resolves after mount"
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "renders the events of an async fetch that resolves after mount",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React Strict Mode double-invokes renders and replays mounts; Ember has no equivalent. The spec is ported in the \"normally\" mode."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "applies an event change made while hidden in <Activity> when shown, in one render, without flushSync",
+      "mode": "normally",
+      "status": "n/a",
+      "reason": "React <Activity> and flushSync; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "applies an event change made while hidden in <Activity> when shown, in one render, without flushSync",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React <Activity> and flushSync; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "applies an event change made while hidden in <Activity> when shown without a parent render",
+      "mode": "normally",
+      "status": "n/a",
+      "reason": "React <Activity>; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "applies an event change made while hidden in <Activity> when shown without a parent render",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React <Activity>; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "refreshes today when shown in <Activity> after the day changed while hidden",
+      "mode": "normally",
+      "status": "n/a",
+      "reason": "React <Activity>; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/react/tests/lifecycle.tsx",
+      "name": "refreshes today when shown in <Activity> after the day changed while hidden",
+      "mode": "in Strict Mode",
+      "status": "n/a",
+      "reason": "React <Activity>; Ember has no equivalent."
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "renders",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "renders"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "unmounts and calls destroy",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "unmounts and calls destroy"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "handles a single prop change",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "handles a single prop change"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "renders events with Date objects",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "renders events with Date objects"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "handles multiple prop changes, including event reset",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "handles multiple prop changes, including event reset"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "should expose an API",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "should expose an API"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "should expose an API in $refs",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "should expose an API in $refs"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "should handle multiple refs",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "should handle multiple refs"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "handles an object change when prop is reassigned",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "handles an object change when prop is reassigned"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "avoids rerendering unchanged toolbar/events",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "avoids rerendering unchanged toolbar/events"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "reacts to event adding",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "reacts to event adding"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "reacts to event property changes",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "reacts to event property changes"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "can receive an async event function",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "can receive an async event function"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "reacts to computed events prop",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "reacts to computed events prop"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "renders and rerenders a custom slot",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "renders and rerenders a custom slot"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "calls nested vue lifecycle methods when in custom content",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "calls nested vue lifecycle methods when in custom content"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "renders two multi-day events positioned correctly",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "renders two multi-day events positioned correctly"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "renders a multi-day and timed event positioned correctly",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "renders a multi-day and timed event positioned correctly"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "render function can return jsx",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "render function can return jsx"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "render function can return vanilla-js-style objects",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "render function can return vanilla-js-style objects"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "during foreground custom event rendering, receives el",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "during foreground custom event rendering, receives el"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "during background custom event rendering, receives el",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "during background custom event rendering, receives el"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "can use component defined in higher contexts",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "can use component defined in higher contexts"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "allows plugin access for slots",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "allows plugin access for slots"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "renders dynamically imported event",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "renders dynamically imported event"
+    },
+    {
+      "upstream": "standard/packages/vue3/tests/render.test.ts",
+      "name": "slot rendering reacts to bound parent state",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/vue3-render-test.gts",
+      "match": "slot rendering reacts to bound parent state"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should create",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should create"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should unmount and call destroy",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should unmount and call destroy"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should expose an API",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should expose an API"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should handle prop changes",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should handle prop changes"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should handle prop changes that don't rerender any DOM",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should handle prop changes that don't rerender any DOM"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should emit an event",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should emit an event"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should render new events with prop change",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should render new events with prop change"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should handle new events async function",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should handle new events async function"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should render events",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should render events"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should render event with custom template",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should render event with custom template"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should custom-render going forward-back",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should custom-render going forward-back"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should custom-render DnD-able daygrid list-like event",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should custom-render DnD-able daygrid list-like event"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "custom-renders after navigating to the previous range and back",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "custom-renders after navigating to the previous range and back"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should render new appended event",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should render new appended event"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should render event mutation",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should render event mutation"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should handle new events async function",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should handle new events async function"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "doesn't throw any errors",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "doesn't throw any errors"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "should render custom content",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "should render custom content"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "has elements visible in DOM",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "has elements visible in DOM"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "receives el",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "receives el"
+    },
+    {
+      "upstream": "standard/packages/angular/lib/src/full-calendar.component.spec.ts",
+      "name": "receives el",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/angular-test.gts",
+      "match": "receives el"
+    },
+    {
+      "upstream": "premium/packages/angular-scheduler/src/full-calendar-scheduler.spec.ts",
+      "name": "does not throw any errors when removing a resource",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/scheduler-test.gts",
+      "match": "does not throw any errors when removing a resource"
+    },
+    {
+      "upstream": "premium/packages/angular-scheduler/src/full-calendar-scheduler.spec.ts",
+      "name": "custom-renders after navigating to the previous range and back",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/scheduler-test.gts",
+      "match": "custom-renders after navigating to the previous range and back"
+    },
+    {
+      "upstream": "premium/packages/angular-scheduler/src/full-calendar-scheduler.spec.ts",
+      "name": "renders custom label",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/scheduler-test.gts",
+      "match": "renders custom label"
+    },
+    {
+      "upstream": "premium/packages/react-scheduler/tests/index.tsx",
+      "name": "render custom event JSX during print-mode",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/scheduler-test.gts",
+      "match": "render custom event JSX during print-mode"
+    },
+    {
+      "upstream": "premium/packages/react-scheduler/tests/index.tsx",
+      "name": "renders resourceColumnHeaderContent jsx",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/scheduler-test.gts",
+      "match": "renders resourceColumnHeaderContent jsx"
+    },
+    {
+      "upstream": "premium/packages/react-scheduler/tests/index.tsx",
+      "name": "renders resourceGroupLaneContent function",
+      "status": "ported",
+      "port": "packages/fullcalendar-ember/tests/integration/scheduler-test.gts",
+      "match": "renders resourceGroupLaneContent function"
+    }
+  ],
+  "examples": []
+}

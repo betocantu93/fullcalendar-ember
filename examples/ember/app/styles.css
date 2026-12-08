@@ -4,23 +4,22 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-.generic-test-flow {
-  position: fixed;
-  inset: 0;
-  text-transform: none;
-}
-
-.ember-flow__example-backgrounds {
+.examples-nav {
   display: flex;
-  height: 100vh;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid #ddd;
 }
 
-.ember-flow__example-backgrounds .ember-flow {
-  border-right: 1px solid #ddd;
+.examples-nav a.active {
+  font-weight: bold;
 }
 
-.color-mode-flow {
-  position: fixed;
-  inset: 0;
-  text-transform: none;
+/* full-height examples use position: fixed: keep them below the nav */
+.examples-main {
+  position: relative;
+  transform: translateZ(0);
+  min-height: calc(100vh - 60px);
 }

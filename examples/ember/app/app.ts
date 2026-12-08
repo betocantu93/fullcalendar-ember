@@ -1,22 +1,13 @@
 import EmberApp from 'ember-strict-application-resolver';
 import EmberRouter from '@ember/routing/router';
-import 'ember-xyflow/style.css';
 
 class Router extends EmberRouter {
   location = 'history';
-  rootURL = '/';
+  rootURL = import.meta.env.BASE_URL;
 }
 
 Router.map(function () {
-  this.route('generic-test', { path: '/tests/generic/*path' });
-  this.route('examples', function () {
-    this.route('backgrounds');
-    this.route('color-mode');
-    this.route('shadow-dom');
-    this.route('reconnect');
-    this.route('plugins');
-    this.route('stress');
-  });
+  this.route('example', { path: '/examples/:name' });
 });
 
 export class App extends EmberApp {

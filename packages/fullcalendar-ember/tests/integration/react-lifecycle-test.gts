@@ -76,6 +76,13 @@ module('react: lifecycle.tsx', function (hooks) {
 
   module('normally', function () {
     test('clears its long timers on unmount', async function (assert) {
+      // Ember addition: the now-indicator timer waits until the next minute, which is a "long"
+      // (>= 1s) timer only if the minute isn't about to turn. Start clear of that boundary.
+      const msToMinute = 60000 - (Date.now() % 60000);
+      if (msToMinute < 1500) {
+        await waitReal(msToMinute + 50);
+      }
+
       await render(<template><FullCalendar @options={{OPTIONS}} /></template>);
 
       assert.strictEqual(liveLongTimers.size, 2); // the calendar's day timer and the now-indicator's

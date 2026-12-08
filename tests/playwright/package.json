@@ -1,0 +1,17 @@
+{
+  "name": "playwright",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser checks: every ported example renders and works (chromium, firefox, webkit), and the docs smoke test",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "docs-smoke": "node docs-smoke.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.0.0",
+    "typescript": "~6.0.3"
+  }
+}
